@@ -73,10 +73,10 @@ function renderizarPainelCliente(id) {
     <button class="botao secundario pequeno" id="pc-voltar" style="margin-bottom:14px;">← Voltar para Clientes</button>
 
     <div class="cards-resumo" style="grid-template-columns: repeat(4, 1fr); margin-bottom:16px;">
-      <div class="card"><span class="card-label">Faturado em ${ano}</span><span class="card-valor">${formatarMoeda(totalFaturadoAno)}</span></div>
-      <div class="card"><span class="card-label">A receber</span><span class="card-valor">${formatarMoeda(aReceber)}</span></div>
-      <div class="card"><span class="card-label">Demandas abertas</span><span class="card-valor">${abertas.length}</span><span class="card-sub">${concluidas.length} concluídas no total</span></div>
-      <div class="card"><span class="card-label">Horas este mês</span><span class="card-valor">${horasMes.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}h</span>
+      <div class="card"><span class="icone-tile" style="--c:var(--c-verde)">📈</span><span class="card-label">Faturado em ${ano}</span><span class="card-valor">${formatarMoeda(totalFaturadoAno)}</span></div>
+      <div class="card"><span class="icone-tile" style="--c:var(--c-azul)">💰</span><span class="card-label">A receber</span><span class="card-valor">${formatarMoeda(aReceber)}</span></div>
+      <div class="card"><span class="icone-tile" style="--c:var(--c-violeta)">📋</span><span class="card-label">Demandas abertas</span><span class="card-valor">${abertas.length}</span><span class="card-sub">${concluidas.length} concluídas no total</span></div>
+      <div class="card"><span class="icone-tile" style="--c:var(--c-ambar)">⏱️</span><span class="card-label">Horas este mês</span><span class="card-valor">${horasMes.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}h</span>
         <label class="card-sub" style="margin-top:6px; display:block;"><input type="checkbox" id="pc-fixo" ${ehFixo ? "checked" : ""}> é o cliente fixo mensal</label>
       </div>
     </div>
