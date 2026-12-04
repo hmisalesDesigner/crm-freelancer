@@ -166,12 +166,25 @@ function renderizarVisaoDoDia() {
   if (faixa) {
     const pct = Math.min(100, Math.round((feitasHoje / Math.max(metaDia, 1)) * 100));
     const txt = (id) => (document.getElementById(id) || {}).textContent || "";
-    faixa.innerHTML = `
-      <div class="fh-item fh-meta"><span>Hoje</span><b>${feitasHoje}<small>/${metaDia}</small></b><div class="barra-progresso"><div class="barra-progresso-interna" style="width:${pct}%"></div></div></div>
-      <div class="fh-item"><span>A receber</span><b>${txt("painel-a-receber")}</b></div>
-      <div class="fh-item"><span>Mês</span><b>${txt("painel-faturamento-mes")}</b><small>${txt("painel-meta-texto")}</small></div>
-      ${(ESTADO.demandas || []).filter((d) => d.urgente && d.status !== "concluida").length ? `<div class="fh-item fh-urgente"><span>🚨 Urgente</span><b>${(ESTADO.demandas || []).filter((d) => d.urgente && d.status !== "concluida").length}</b></div>` : ""}
-      ${ativos.length ? `<button class="fh-item fh-lead" data-ir="prospeccao"><span>Novos leads</span><b>${ativos.length}</b></button>` : ""}`;
+    const feitasOntem = (ESTADO.demandas || []).filter((d) => d.status === "concluida" && d.data === somarDiasISO(hojeStr, -1)).length;
+    const dif = feitasHoje - feitasOntem;
+    const urgentes = (ESTADO.demandas || []).filter((d) => d.urgente && d.status !== "concluida").length;
+    const cartao = (o) => `<${o.ir ? "button" : "div"} class="fh-item stat ${o.classe || ""}" ${o.ir ? `data-ir="${o.ir}"` : ""}>
+        <span class="icone-tile" style="--c:${o.cor}">${o.icone}</span>
+        <span class="stat-rotulo">${o.rotulo}</span>
+        <b class="stat-num">${o.valor}</b>
+        ${o.barra != null ? `<div class="barra-progresso"><div class="barra-progresso-interna" style="width:${o.barra}%;background:${o.cor}"></div></div>` : ""}
+        ${o.nota ? `<small class="stat-nota ${o.notaClasse || ""}">${o.nota}</small>` : ""}
+      </${o.ir ? "button" : "div"}>`;
+    faixa.innerHTML = [
+      cartao({ icone: "📋", cor: "var(--c-violeta)", rotulo: "Atividades hoje", valor: `${feitasHoje}<small>/${metaDia}</small>`, barra: pct, classe: "fh-meta",
+        nota: dif > 0 ? `↑ ${dif} a mais que ontem` : dif < 0 ? `↓ ${-dif} a menos que ontem` : "igual a ontem", notaClasse: dif > 0 ? "sobe" : dif < 0 ? "desce" : "" }),
+      cartao({ icone: "👤", cor: "var(--c-verde)", rotulo: "Clientes", valor: String((ESTADO.clientes || []).length), ir: "clientes" }),
+      cartao({ icone: "💰", cor: "var(--c-azul)", rotulo: "A receber", valor: txt("painel-a-receber"), ir: "pagamentos" }),
+      cartao({ icone: "📈", cor: "var(--c-ambar)", rotulo: "Faturado no mês", valor: txt("painel-faturamento-mes"), nota: txt("painel-meta-texto") }),
+      urgentes ? cartao({ icone: "🚨", cor: "var(--c-rosa)", rotulo: "Urgente", valor: String(urgentes), classe: "fh-urgente" }) : "",
+      ativos.length ? cartao({ icone: "🔎", cor: "var(--cor-primaria)", rotulo: "Novos leads", valor: String(ativos.length), ir: "prospeccao", classe: "fh-lead" }) : "",
+    ].join("");
     faixa.querySelectorAll("[data-ir]").forEach((b) => b.addEventListener("click", () => irParaPagina(b.dataset.ir)));
   }
 

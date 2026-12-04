@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CRM Freelancer</title>
-<meta name="theme-color" content="#e8710a">
+<meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="icon" type="image/png" href="icone-192.png">
 <script>
   // Versão do site: muda a cada publicação (e a cada clique em "Atualizar") para o navegador nunca reaproveitar arquivos antigos.
-  window.VERSAO_SITE = "20261204b";
+  window.VERSAO_SITE = "20261204c";
   (function () {
     // A versão dos arquivos é SEMPRE a da publicação. O "_v" do botão Atualizar só entra como sufixo,
     // senão um "_v" antigo preso na barra de endereço faria o site carregar para sempre os arquivos velhos.
@@ -20,7 +20,7 @@
 
     // Lista de scripts (em ordem de execução). O histórico de demandas (demandas-seed.js, ~200 KB) só é baixado
     // na primeira vez: depois que o histórico já foi importado ele não é mais necessário.
-    var arquivos = ["js/demandas-seed.js", "js/dados.js", "js/utilitarios.js", "js/calculadora.js", "js/clientes.js", "js/funil.js", "js/orcamentos.js", "js/prospeccao.js", "js/pagamentos.js", "js/tempo.js", "js/despesas.js", "js/demandas.js", "js/avaliacoes.js", "js/followup.js", "js/grafico.js", "js/lembretes.js", "js/exportar.js", "js/documentos.js", "js/contratos-modelos.js", "js/contratos.js", "js/cliente-extras.js", "js/projetos.js", "js/relatorio.js", "js/painel-cliente.js", "js/painel-dia.js", "js/app.js", "js/login.js", "js/google-drive.js"];
+    var arquivos = ["js/demandas-seed.js", "js/dados.js", "js/utilitarios.js", "js/calculadora.js", "js/clientes.js", "js/funil.js", "js/orcamentos.js", "js/prospeccao.js", "js/pagamentos.js", "js/tempo.js", "js/despesas.js", "js/demandas.js", "js/avaliacoes.js", "js/followup.js", "js/grafico.js", "js/lembretes.js", "js/exportar.js", "js/documentos.js", "js/contratos-modelos.js", "js/contratos.js", "js/cliente-extras.js", "js/projetos.js", "js/relatorio.js", "js/painel-cliente.js", "js/painel-visao.js", "js/painel-dia.js", "js/app.js", "js/login.js", "js/google-drive.js"];
     var jaImportou = false;
     try { jaImportou = (localStorage.getItem("crm_freelancer_dados_v1") || "").indexOf('"demandasVespor":true') !== -1; } catch (e) {}
     if (jaImportou) arquivos.shift();
@@ -42,7 +42,10 @@
 
     <!-- Barra lateral -->
     <aside class="barra-lateral">
-      <div class="logo">CRM <span>Freelancer</span></div>
+      <div class="marca">
+        <div class="marca-icone">CRM</div>
+        <div><div class="logo">CRM <span>Freelancer</span></div><small>Planejar · Focar · Entregar</small></div>
+      </div>
       <nav class="menu">
         <button class="menu-item ativo" data-pagina="painel">📊 Painel</button>
         <button class="menu-item" data-pagina="clientes">👤 Clientes</button>
@@ -56,6 +59,7 @@
         <button class="menu-item menu-sec" data-pagina="lembretes">🔔 Lembretes</button>
         <button class="menu-item menu-sec" data-pagina="configuracoes">⚙️ Configurações</button>
       </nav>
+      <p class="lateral-nota">Pequenos passos<br>todos os dias<br>viram entregas.</p>
       <button id="btn-tema" class="btn-tema">🌙 Tema</button>
       <button id="btn-sair" class="btn-tema btn-sair">🚪 Sair</button>
     </aside>
@@ -75,7 +79,13 @@
         </header>
 
       <section id="pagina-painel" class="pagina ativa">
+        <div class="hero" id="hero-painel"></div>
         <div class="faixa-hoje" id="faixa-hoje"></div>
+
+        <div class="grade-visao">
+          <div class="cartao-visao" id="painel-projetos"></div>
+          <div class="cartao-visao" id="painel-semana-grade"></div>
+        </div>
 
         <div class="secao-dia">
           <div class="cabecalho-secao">

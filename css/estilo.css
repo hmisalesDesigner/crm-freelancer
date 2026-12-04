@@ -5,10 +5,11 @@
   --cor-texto: #1a1a1a;
   --cor-texto-suave: #6b6b70;
   --cor-borda: #e2e2e5;
-  --cor-primaria: #e8710a;
-  --cor-primaria-clara: #fde9d7;
-  --cor-destaque: #e8710a;
-  --cor-texto-sobre-primaria: #1a1a1a;
+  --cor-primaria: #4f46e5;
+  --cor-primaria-clara: #e0e7ff;
+  --cor-destaque: #4f46e5;
+  --cor-texto-sobre-primaria: #ffffff;
+  --c-violeta: #7c3aed; --c-verde: #16a34a; --c-azul: #2563eb; --c-ambar: #d97706; --c-rosa: #e11d48;
   --cor-sucesso: #22c55e;
   --cor-alerta: #f59e0b;
   --cor-perigo: #ef4444;
@@ -17,15 +18,16 @@
 }
 
 html[data-tema="escuro"] {
-  --cor-fundo: #121212;
-  --cor-fundo-painel: #1a1a1a;
-  --cor-texto: #f1f1f1;
-  --cor-texto-suave: #949494;
-  --cor-borda: #2c2c2c;
-  --cor-primaria: #ff7a1a;
-  --cor-primaria-clara: #3a2512;
-  --cor-destaque: #ff7a1a;
-  --cor-texto-sobre-primaria: #1a1a1a;
+  --cor-fundo: #0e1016;
+  --cor-fundo-painel: #171a23;
+  --cor-texto: #eceef4;
+  --cor-texto-suave: #9096a8;
+  --cor-borda: #272b38;
+  --cor-primaria: #818cf8;
+  --cor-primaria-clara: #262a44;
+  --cor-destaque: #818cf8;
+  --cor-texto-sobre-primaria: #10121c;
+  --c-violeta: #a78bfa; --c-verde: #4ade80; --c-azul: #60a5fa; --c-ambar: #fbbf24; --c-rosa: #fb7185;
   --sombra: 0 2px 10px rgba(0,0,0,0.5);
 }
 
@@ -959,3 +961,58 @@ button.fh-lead { cursor: pointer; border-color: var(--cor-primaria); }
 .lt-chips { flex-wrap: wrap; justify-content: flex-end; max-width: 280px; }
 
 .versao-site { font-size: 11px; color: var(--cor-texto-suave); font-variant-numeric: tabular-nums; align-self: center; }
+
+/* ===== Painel em formato de dashboard ===== */
+.marca { display: flex; align-items: center; gap: 10px; }
+.marca-icone { width: 40px; height: 40px; flex: none; border-radius: 12px; background: var(--cor-primaria); color: var(--cor-texto-sobre-primaria); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; letter-spacing: .5px; }
+.marca small { color: var(--cor-texto-suave); font-size: 11px; }
+.lateral-nota { margin-top: auto; color: var(--cor-texto-suave); font-size: 12px; line-height: 1.6; border-left: 2px solid var(--cor-primaria); padding-left: 10px; }
+.menu-item { border-radius: 10px; }
+.menu-item.ativo { background: var(--cor-primaria); color: var(--cor-texto-sobre-primaria); }
+
+.hero { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+  background: linear-gradient(120deg, #312e81 0%, #1e3a8a 45%, #0f766e 100%); color: #fff; border-radius: 18px; padding: 26px 28px; margin-bottom: 20px; }
+.hero-texto small { opacity: .8; font-size: 12px; text-transform: capitalize; }
+.hero-texto h2 { margin: 4px 0 6px; font-size: 30px; }
+.hero-texto p { margin: 0; opacity: .85; font-size: 14px; }
+.hero-frase { text-align: right; font-size: 15px; line-height: 1.5; opacity: .9; border-right: 3px solid rgba(255,255,255,.5); padding-right: 12px; }
+
+.faixa-hoje { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 22px; }
+.fh-item.stat { display: block; text-align: left; background: var(--cor-fundo-painel); border: 1px solid var(--cor-borda); border-radius: 16px; padding: 16px 18px; color: var(--cor-texto); font: inherit; }
+button.fh-item.stat { cursor: pointer; } button.fh-item.stat:hover { border-color: var(--cor-primaria); }
+.icone-tile { width: 38px; height: 38px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-style: normal;
+  background: color-mix(in srgb, var(--c) 20%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
+.icone-tile.pequeno { width: 24px; height: 24px; border-radius: 7px; font-size: 12px; }
+.stat-rotulo { display: block; margin-top: 12px; color: var(--cor-texto-suave); font-size: 13px; }
+.stat-num { display: block; font-size: 28px; line-height: 1.2; } .stat-num small { font-size: 15px; color: var(--cor-texto-suave); font-weight: 500; }
+.stat-nota { display: block; margin-top: 4px; font-size: 11px; color: var(--cor-texto-suave); }
+.stat-nota.sobe { color: var(--c-verde); } .stat-nota.desce { color: var(--c-rosa); }
+.fh-item.stat .barra-progresso { margin-top: 8px; }
+.fh-urgente { border-color: var(--c-rosa) !important; }
+
+.grade-visao { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; margin-bottom: 22px; }
+.cartao-visao { background: var(--cor-fundo-painel); border: 1px solid var(--cor-borda); border-radius: 16px; padding: 18px 20px; }
+.cartao-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; } .cartao-topo h3 { margin: 0; font-size: 16px; }
+.linha-meta { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--cor-borda); }
+.linha-meta:first-of-type { border-top: 0; }
+.meta-corpo { flex: 1; min-width: 0; } .meta-topo { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.meta-corpo small { display: block; color: var(--cor-texto-suave); font-size: 12px; margin-bottom: 6px; }
+
+.grade-cabecalho { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.linha-grade { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
+.grade-rotulo { flex: 1; min-width: 108px; display: flex; align-items: center; gap: 7px; font-size: 13px; }
+.grade-bolas { display: flex; gap: 6px; } .grade-dia { width: 22px; text-align: center; font-size: 11px; color: var(--cor-texto-suave); }
+.grade-dia.hoje { color: var(--cor-primaria); font-weight: 700; }
+.bola-dia { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; border: 1.5px solid var(--cor-borda); }
+.bola-dia.feita { background: var(--c); border-color: var(--c); }
+.bola-dia.feita::after { content: "✓"; font-size: 11px; } .bola-dia.feita:not(:empty)::after { content: ""; }
+.bola-dia.futura { border-style: dashed; }
+@media (max-width: 900px) { .grade-visao { grid-template-columns: 1fr; } .hero-frase { display: none; } }
+
+/* O card do cliente passa a seguir o painel: fundo neutro, cor só na aba e nos detalhes */
+.hero-texto small { text-transform: none; }
+.card-tarefa.destaque { --c: var(--cor-fundo-painel); color: var(--cor-texto); }
+.card-tarefa .tarefa-corpo { border: 1px solid var(--cor-borda); border-top: 0; }
+.card-tarefa .tarefa-tab { border: 1px solid var(--cor-borda); border-bottom: 0; }
+.card-tarefa.destaque .tarefa-tab { border-color: var(--cor-primaria); border-bottom: 0; box-shadow: inset 0 3px 0 var(--cor-primaria); }
+.card-tarefa.destaque .tarefa-corpo { border-color: var(--cor-primaria); }
