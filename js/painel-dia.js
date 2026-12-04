@@ -88,8 +88,9 @@ function renderizarVisaoDoDia() {
 
   /* --- tarefas de hoje --- */
   const followups = HOJE_CLIENTE_ID ? [] : obterFollowUps();
+  const idsModulosProjeto = new Set((ESTADO.projetosVideo || []).flatMap((pj) => pj.modulos.map((m) => m.id))); // módulos de projeto aparecem no Foco, não na lista
   const demandasAbertas = demandasDaRotina()
-    .filter((d) => ["andamento", "fazer", "responder"].includes(d.status) && (!d.data || d.data <= hojeStr))
+    .filter((d) => ["andamento", "fazer", "responder"].includes(d.status) && (!d.data || d.data <= hojeStr) && !idsModulosProjeto.has(d.id))
     .sort((a, b) => (b.urgente ? 1 : 0) - (a.urgente ? 1 : 0) || (a.status === "andamento" ? 0 : 1) - (b.status === "andamento" ? 0 : 1));
   const feitasHoje = (ESTADO.demandas || []).filter((d) => d.status === "concluida" && d.data === hojeStr).length;
   const amanha = (ESTADO.demandas || []).filter((d) => ["fazer", "responder"].includes(d.status) && d.data === somarDiasISO(hojeStr, 1)).length;
@@ -114,7 +115,7 @@ function renderizarVisaoDoDia() {
   const rotPrio = (p) => `<small class="rotulo rotulo-${p}">${ROTULO_PRIORIDADE[p]}</small>`;
   const linhaTarefa = (o) => `<div class="linha-tarefa${o.urgente ? " urgente" : ""}">
       ${o.attrFeito ? `<button class="check-tarefa" ${o.attrFeito} title="Concluir" aria-label="Concluir">✔</button>` : `<span class="check-tarefa vazio"></span>`}
-      <div class="lt-texto"><b>${escaparHtml(o.titulo)}</b><small>${escaparHtml(o.sub || "")}</small></div>
+      <div class="lt-texto"><b title="${escaparHtml(o.titulo)}">${escaparHtml(o.titulo)}</b><small>${escaparHtml(o.sub || "")}</small>${o.detalheId ? `<details class="lt-detalhe"><summary>${o.detalhe ? "📄 Briefing" : "+ Briefing"}</summary><textarea data-detalhe-dem="${o.detalheId}" rows="4" placeholder="Cole aqui o texto do pedido…">${escaparHtml(o.detalhe)}</textarea></details>` : ""}</div>
       <div class="lt-chips">${o.urgente ? `<span class="chip-mini chip-urgente">🚨 Urgente</span>` : ""}${o.chips}${o.prioridade === "alta" ? `<small class="rotulo rotulo-alta">Alta</small>` : ""}</div>
       ${o.seletor}
       <span class="lt-acoes">${o.wa ? `<a class="circulo-mini" href="${o.wa}" target="_blank" rel="noopener" title="WhatsApp">💬</a>` : ""}${o.chave.startsWith("d:") ? `<button class="circulo-mini${o.urgente ? " on" : ""}" data-urgente-dia="${o.chave.slice(2)}" title="${o.urgente ? "Tirar urgência" : "Marcar como urgente"}" aria-label="Urgente">🚨</button>` : ""}<button class="circulo-mini" data-adiar-dia="${o.chave}" title="Adiar para amanhã" aria-label="Adiar para amanhã">🔔</button><button class="circulo-mini" ${o.verCliente ? `data-ver-cliente="${o.verCliente}"` : `data-ir="${o.ir}"`} title="Abrir" aria-label="Abrir">↗</button></span>
@@ -152,8 +153,9 @@ function renderizarVisaoDoDia() {
     return linhaTarefa({
       avatar: escaparHtml(((d.cliente || "?")[0] || "?").toUpperCase()),
       chave: "d:" + d.id, ir: "painel", icone: "🛠️", titulo: d.titulo, urgente: !!d.urgente,
-      sub: `${d.cliente || ""}${d.data ? " · " + formatarDataBR(d.data) : ""}`,
-      chips: `${d.categoria ? seloCategoria(d.categoria) : ""}${atraso}`, prioridade: t.prioridade,
+      sub: `${d.cliente || ""}${d.campanha ? " · " + d.campanha : ""}${d.data ? " · prazo " + formatarDataBR(d.data) : ""}`,
+      detalheId: d.id, detalhe: d.detalhe || "",
+      chips: `${d.categoria ? seloCategoria(d.categoria) : `<select class="tarefa-select" data-tipo-dem="${d.id}" title="Defina o tipo"><option value="">Definir tipo…</option>${Object.keys(CATEGORIA_DEMANDA).map((c) => `<option>${c}</option>`).join("")}</select>`}${(d.formatos || []).map((f) => `<span class="chip-mini">${f === "Impressão" ? "🖨" : f === "TV" ? "📺" : f === "Vídeo" ? "🎬" : "📱"} ${f}</span>`).join("")}${atraso}`, prioridade: t.prioridade,
       seletor: `<select class="tarefa-select" data-status-dem="${d.id}">${Object.keys(STATUS_DEMANDA).map((k) => `<option value="${k}"${k === d.status ? " selected" : ""}>${STATUS_DEMANDA[k]}</option>`).join("")}</select>`,
       wa: "", attrFeito: `data-concluir-dia="${d.id}"`,
     });
@@ -208,16 +210,24 @@ function renderizarVisaoDoDia() {
     const selCli = document.getElementById("plano-cliente");
     const preencherClientes = () => { const v = selCli.value; selCli.innerHTML = ESTADO.clientes.map((c) => `<option value="${c.id}">${escaparHtml(c.nome)}</option>`).join("") || `<option value="">Sem cliente</option>`; if (v) selCli.value = v; else { const vp = ESTADO.clientes.find((c) => /vespor/i.test(c.nome)) || ESTADO.clientes.find((c) => c.id === ESTADO.configuracoes.clienteFixoId); if (vp) selCli.value = vp.id; } };
     preencherClientes(); selCli.addEventListener("focus", preencherClientes);
-    sel.innerHTML = `<option value="">Categoria</option>` + Object.keys(CATEGORIA_DEMANDA).map((c) => `<option>${c}</option>`).join("");
+    sel.innerHTML = Object.keys(CATEGORIA_DEMANDA).map((c) => `<option>${c}</option>`).join("");
+    try { const u = localStorage.getItem("crm_ultimo_tipo"); if (u && CATEGORIA_DEMANDA[u]) sel.value = u; } catch (e) { /* sem storage */ }
     const enviar = () => {
       const inp = document.getElementById("plano-texto"); const t = inp.value.trim(); if (!t) return;
       const escolha = document.getElementById("plano-dia").value;
       const dia = escolha === "amanha" ? somarDiasISO(hojeISO(), 1) : escolha === "ontem" ? somarDiasISO(hojeISO(), -1) : escolha === "outra" ? (document.getElementById("plano-data").value || hojeISO()) : hojeISO();
-      const prioridade = document.getElementById("plano-prioridade").value;
-      const urgente = document.getElementById("plano-urgente").checked && dia <= hojeISO();
+      const escolhaPrio = document.getElementById("plano-prioridade").value;
+      const urgente = escolhaPrio === "urgente" && dia <= hojeISO();
+      const prioridade = escolhaPrio === "urgente" ? "alta" : escolhaPrio;
       const feita = document.getElementById("plano-feita").checked || dia < hojeISO(); // dia passado = atividade já feita
-      atualizarEstado((e) => { const cli = e.clientes.find((c) => c.id === document.getElementById("plano-cliente").value); const camp = document.getElementById("plano-campanha").value.trim(); e.demandas.push({ id: gerarId(), cliente: cli ? cli.nome : "Vespor", clienteId: cli ? cli.id : undefined, titulo: t, data: dia, planejadaPara: dia, status: feita ? "concluida" : "fazer", categoria: sel.value || undefined, prioridade: urgente ? "alta" : prioridade, campanha: camp || undefined, urgente: urgente || undefined }); });
-      inp.value = ""; document.getElementById("plano-urgente").checked = false; inp.focus(); atualizarPainel();
+      const formatos = [...document.querySelectorAll(".plano-formato:checked")].map((x) => x.value);
+      const detalhe = document.getElementById("plano-detalhe").value.trim();
+      try { localStorage.setItem("crm_ultimo_tipo", sel.value); } catch (e) { /* sem storage */ }
+      atualizarEstado((e) => {
+        const cli = e.clientes.find((c) => c.id === document.getElementById("plano-cliente").value); const camp = document.getElementById("plano-campanha").value.trim();
+        e.demandas.push({ id: gerarId(), cliente: cli ? cli.nome : "Vespor", clienteId: cli ? cli.id : undefined, titulo: t, data: dia, planejadaPara: dia, status: feita ? "concluida" : "fazer", categoria: sel.value, prioridade, campanha: camp || undefined, urgente: urgente || undefined, formatos: formatos.length ? formatos : undefined, detalhe: detalhe || undefined });
+      });
+      inp.value = ""; document.getElementById("plano-detalhe").value = ""; document.querySelectorAll(".plano-formato").forEach((x) => (x.checked = false)); document.getElementById("plano-prioridade").value = "media"; inp.focus(); atualizarPainel();
     };
     btnPlan.addEventListener("click", enviar);
     document.getElementById("plano-dia").addEventListener("change", (ev) => {
@@ -268,6 +278,8 @@ function renderizarVisaoDoDia() {
     });
     atualizarPainel();
   }));
+  alvoTarefas.querySelectorAll("[data-tipo-dem]").forEach((s) => s.addEventListener("change", () => { if (!s.value) return; atualizarEstado((e) => { const d = e.demandas.find((x) => x.id === s.dataset.tipoDem); if (d) d.categoria = s.value; }); atualizarPainel(); }));
+  alvoTarefas.querySelectorAll("[data-detalhe-dem]").forEach((t) => t.addEventListener("change", () => { atualizarEstado((e) => { const d = e.demandas.find((x) => x.id === t.dataset.detalheDem); if (d) { if (t.value.trim()) d.detalhe = t.value.trim(); else delete d.detalhe; } }); }));
   alvoTarefas.querySelectorAll("[data-urgente-dia]").forEach((b) => b.addEventListener("click", () => {
     atualizarEstado((e) => { const d = e.demandas.find((x) => x.id === b.dataset.urgenteDia); if (d) { if (d.urgente) delete d.urgente; else { d.urgente = true; d.prioridade = "alta"; } } });
     atualizarPainel();

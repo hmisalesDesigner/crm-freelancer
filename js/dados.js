@@ -249,6 +249,14 @@ function normalizarDados(dados) {
     completo.demandas.push({ id: "vp-urg-25nov-filme", cliente: "Vespor", clienteId: vp ? vp.id : undefined, titulo: "URGENTE — Trocar cenas do filme (projeto RH com os gerentes): RH pediu a troca; refazer o arquivo no Drive e manter o link compartilhado", data: "2026-11-25", planejadaPara: "2026-11-25", status: "andamento", categoria: "Revisão", prioridade: "alta", urgente: true });
   }
   completo.urgenciaFilmeRh25Nov2026 = true;
+  if (!dados.sipat2026) { // pedido do RH: artes da SIPAT 2026 (impressão e TV). O briefing completo é colado pelo Henrique no campo Briefing
+    const vp = completo.clientes.find((c) => /vespor/i.test(c.nome || ""));
+    const base = { cliente: "Vespor", clienteId: vp ? vp.id : undefined, data: "2026-12-04", planejadaPara: "2026-12-04", status: "fazer", categoria: "Arte", prioridade: "alta", campanha: "SIPAT 2026" };
+    completo.demandas.push(
+      { ...base, id: "vp-sipat-1", titulo: "Criar arte da programação das palestras para impressão", formatos: ["Impressão"] },
+      { ...base, id: "vp-sipat-2", titulo: "Criar arte da programação das palestras para exibir na TV da filial", formatos: ["TV"] });
+  }
+  completo.sipat2026 = true;
   if (!dados.projetoTreinamentoVespor && !completo.projetosVideo.length) { // projeto de vídeos de treinamento: cada módulo segue as etapas de produção
     const mods = completo.demandas.filter((d) => /^Módulo \d+ — /.test(d.titulo || "") && /vespor/i.test(d.cliente || ""))
       .sort((a, b) => parseInt(a.titulo.match(/\d+/)[0], 10) - parseInt(b.titulo.match(/\d+/)[0], 10));

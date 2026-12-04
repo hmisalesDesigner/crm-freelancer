@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="icone-192.png">
 <script>
   // Versão do site: muda a cada publicação (e a cada clique em "Atualizar") para o navegador nunca reaproveitar arquivos antigos.
-  window.VERSAO_SITE = "20261125m";
+  window.VERSAO_SITE = "20261204a";
   (function () {
     var v = new URLSearchParams(location.search).get("_v") || window.VERSAO_SITE;
     window.__v = encodeURIComponent(v);
@@ -141,20 +141,26 @@
             <div class="filtros-dia" id="painel-tarefas-filtros"></div>
           </div>
           <div class="linha-plano">
-            <input id="plano-texto" type="text" placeholder="O que você vai fazer? (Enter para adicionar)">
-            <label class="urgente-toggle" title="Interrompe o foco e sobe para o topo"><input type="checkbox" id="plano-urgente"> 🚨 Urgente</label>
+            <input id="plano-texto" type="text" placeholder="Verbo + o quê (ex.: Criar arte da programação)  · Enter para adicionar">
+            <select id="plano-categoria" title="Tipo (obrigatório)"></select>
+            <select id="plano-prioridade" title="Prioridade"><option value="media">Normal</option><option value="alta">Alta</option><option value="urgente">🚨 Urgente</option></select>
             <button class="botao pequeno" id="plano-add">+ Adicionar</button>
           </div>
-          <details class="mais-opcoes"><summary>Mais opções (cliente, categoria, campanha, dia…)</summary>
+          <details class="mais-opcoes"><summary>Mais opções (formatos, projeto, prazo, briefing…)</summary>
             <div class="linha-plano">
               <select id="plano-cliente" title="Cliente"></select>
-              <select id="plano-categoria"></select>
-              <input id="plano-campanha" type="text" placeholder="Campanha (opcional)" style="max-width:170px;min-width:140px">
-              <select id="plano-prioridade"><option value="media">Prioridade média</option><option value="alta">Prioridade alta</option><option value="baixa">Prioridade baixa</option></select>
-              <select id="plano-dia"><option value="hoje">Hoje</option><option value="amanha">Amanhã</option><option value="ontem">Ontem (já feita)</option><option value="outra">Outra data…</option></select>
+              <input id="plano-campanha" type="text" placeholder="Projeto / campanha (ex.: SIPAT 2026)" style="max-width:230px;min-width:160px">
+              <select id="plano-dia" title="Prazo"><option value="hoje">Prazo: hoje</option><option value="amanha">Prazo: amanhã</option><option value="ontem">Ontem (já feita)</option><option value="outra">Outra data…</option></select>
               <input type="date" id="plano-data" style="display:none;min-width:130px">
               <label class="card-sub" style="margin:0;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="plano-feita" style="min-width:0"> já feita</label>
             </div>
+            <div class="linha-plano formatos-plano"><span class="card-sub">Formatos:</span>
+              <label><input type="checkbox" class="plano-formato" value="Impressão"> 🖨 Impressão</label>
+              <label><input type="checkbox" class="plano-formato" value="TV"> 📺 TV</label>
+              <label><input type="checkbox" class="plano-formato" value="Redes sociais"> 📱 Redes</label>
+              <label><input type="checkbox" class="plano-formato" value="Vídeo"> 🎬 Vídeo</label>
+            </div>
+            <textarea id="plano-detalhe" rows="3" placeholder="Briefing / detalhes do pedido (cole aqui o texto que o cliente enviou)" style="width:100%"></textarea>
           </details>
           <p class="card-sub" id="painel-plano-resumo"></p>
           <div class="lista-tarefas" id="painel-tarefas-dia"></div>
