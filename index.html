@@ -10,10 +10,12 @@
 <link rel="icon" type="image/png" href="icone-192.png">
 <script>
   // Versão do site: muda a cada publicação (e a cada clique em "Atualizar") para o navegador nunca reaproveitar arquivos antigos.
-  window.VERSAO_SITE = "20261204a";
+  window.VERSAO_SITE = "20261204b";
   (function () {
-    var v = new URLSearchParams(location.search).get("_v") || window.VERSAO_SITE;
-    window.__v = encodeURIComponent(v);
+    // A versão dos arquivos é SEMPRE a da publicação. O "_v" do botão Atualizar só entra como sufixo,
+    // senão um "_v" antigo preso na barra de endereço faria o site carregar para sempre os arquivos velhos.
+    var forcar = new URLSearchParams(location.search).get("_v");
+    window.__v = encodeURIComponent(window.VERSAO_SITE + (forcar ? "-" + forcar : ""));
     document.write('<link rel="stylesheet" href="css/estilo.css?v=' + window.__v + '">');
 
     // Lista de scripts (em ordem de execução). O histórico de demandas (demandas-seed.js, ~200 KB) só é baixado
@@ -67,6 +69,7 @@
         <div class="topo-direita">
           <button class="lembretes-topo" id="lembretes-topo" title="Abrir a página de Lembretes"><span class="lembretes-titulo">🔔 Lembretes</span><b class="badge-contagem" id="lembretes-contagem">0</b></button>
           <div class="status-drive" id="status-drive">💾 Dados salvos localmente</div>
+          <span class="versao-site" id="versao-site" title="Versão do site carregada agora"></span>
           <button class="botao secundario pequeno" id="btn-atualizar-site" title="Recarrega o site ignorando o cache do navegador"><span class="icone-girar" style="display:inline-block">🔄</span> Atualizar</button>
         </div>
         </header>

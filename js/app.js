@@ -332,6 +332,15 @@ function inicializarApp() {
     aplicarTema(novoTema);
   });
 
+  const selo = document.getElementById("versao-site");
+  if (selo) selo.textContent = "v" + (window.VERSAO_SITE || "?");
+  try { // o "_v" já cumpriu seu papel nesta carga: tirar da barra evita que fique preso em favoritos e no app instalado
+    if (new URLSearchParams(location.search).has("_v")) {
+      const limpa = new URL(location.href); limpa.searchParams.delete("_v");
+      history.replaceState(null, "", limpa.toString());
+    }
+  } catch (e) { /* sem history */ }
+
   const btnAtualizar = document.getElementById("btn-atualizar-site");
   if (btnAtualizar) btnAtualizar.addEventListener("click", recarregarSiteSemCache);
 
@@ -354,6 +363,12 @@ async function recarregarSiteSemCache() {
     }
   } catch (e) {
     console.warn("Não foi possível limpar o cache do Cache Storage.", e);
+  }
+  try { // busca uma versão nova do próprio service worker (senão ele continua servindo pelas regras antigas)
+    const regs = (await navigator.serviceWorker?.getRegistrations()) || [];
+    await Promise.all(regs.map((r) => r.update().catch(() => r.unregister())));
+  } catch (e) {
+    console.warn("Não foi possível atualizar o service worker.", e);
   }
 
   // Adiciona um parâmetro único para forçar o navegador a buscar o HTML

@@ -957,3 +957,5 @@ button.fh-lead { cursor: pointer; border-color: var(--cor-primaria); }
 .lt-detalhe summary { cursor: pointer; font-size: 12px; color: var(--cor-primaria); margin-top: 4px; } .lt-detalhe textarea { width: 100%; margin-top: 4px; }
 .formatos-plano { gap: 14px; } .formatos-plano label { display: flex; align-items: center; gap: 4px; font-size: 13px; } .formatos-plano input { min-width: 0; }
 .lt-chips { flex-wrap: wrap; justify-content: flex-end; max-width: 280px; }
+
+.versao-site { font-size: 11px; color: var(--cor-texto-suave); font-variant-numeric: tabular-nums; align-self: center; }
