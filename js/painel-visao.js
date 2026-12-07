@@ -45,7 +45,7 @@ function renderizarProjetosPainel() {
       <button class="circulo-mini" data-abrir-projeto="${pj.clienteId || ""}" title="Abrir o cliente" aria-label="Abrir o cliente">↗</button>
     </div>`;
   }).join("");
-  alvo.innerHTML = `<div class="cartao-topo"><h3>🎯 Projetos em andamento</h3></div>
+  alvo.innerHTML = `<div class="cartao-topo"><h3>Projetos em andamento</h3></div>
     ${linhas || `<p class="card-sub">Nenhum projeto ainda. Crie um na aba Projetos do cliente.</p>`}`;
   alvo.querySelectorAll("[data-abrir-projeto]").forEach((b) => b.addEventListener("click", () => {
     if (b.dataset.abrirProjeto) abrirPainelCliente(b.dataset.abrirProjeto);
@@ -70,7 +70,7 @@ function renderizarGradeSemana() {
     return `<div class="linha-grade"><span class="grade-rotulo"><i class="icone-tile pequeno" style="--c:${COR_CATEGORIA_PAINEL[cat]}">${ICONE_CATEGORIA_PAINEL[cat]}</i>${cat}</span><div class="grade-bolas">${bolas}</div></div>`;
   }).join("");
   const totalSemana = concluidas.filter((d) => d.data >= inicio && d.data <= somarDiasISO(inicio, 6)).length;
-  alvo.innerHTML = `<div class="cartao-topo"><h3>📅 Semana</h3><span class="card-sub">${totalSemana} atividade${totalSemana === 1 ? "" : "s"}</span></div>
+  alvo.innerHTML = `<div class="cartao-topo"><h3>Semana</h3><span class="card-sub">${totalSemana} atividade${totalSemana === 1 ? "" : "s"}</span></div>
     <div class="grade-cabecalho"><span class="grade-rotulo"></span><div class="grade-bolas">${dias.map((dia, i) => `<span class="grade-dia ${dia === hoje ? "hoje" : ""}">${rotulos[i]}</span>`).join("")}</div></div>
     ${linhas}`;
 }

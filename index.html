@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="icone-192.png">
 <script>
   // Versão do site: muda a cada publicação (e a cada clique em "Atualizar") para o navegador nunca reaproveitar arquivos antigos.
-  window.VERSAO_SITE = "1.1";
+  window.VERSAO_SITE = "1.2";
   (function () {
     // A versão dos arquivos é SEMPRE a da publicação. O "_v" do botão Atualizar só entra como sufixo,
     // senão um "_v" antigo preso na barra de endereço faria o site carregar para sempre os arquivos velhos.
@@ -47,24 +47,23 @@
         <div><div class="logo">CRM <span>Freelancer</span></div><small>Planejar · Focar · Entregar</small></div>
       </div>
       <nav class="menu">
-        <button class="menu-item ativo" data-pagina="painel">📊 Painel</button>
-        <button class="menu-item" data-pagina="clientes">👤 Clientes</button>
-        <button class="menu-item" data-pagina="tarefas">✅ Tarefas</button>
-        <button class="menu-item" data-pagina="diario">📓 Diário</button>
-        <button class="menu-item" data-pagina="projetos">📁 Projetos</button>
-        <button class="menu-item menu-sec" data-pagina="calculadora">🧮 Calculadora</button>
-        <button class="menu-item menu-sec" data-pagina="funil">📋 Funil de Vendas</button>
-        <button class="menu-item menu-sec" data-pagina="orcamentos">📄 Orçamentos</button>
-        <button class="menu-item" data-pagina="pagamentos">💳 Pagamentos</button>
-        <button class="menu-item menu-mais" id="menu-mais" aria-expanded="false">⋯ Mais</button>
-        <button class="menu-item menu-sec" data-pagina="despesas">💸 Despesas</button>
-        <button class="menu-item menu-sec" data-pagina="prospeccao">🔎 Prospecção</button>
-        <button class="menu-item menu-sec" data-pagina="lembretes">🔔 Lembretes</button>
-        <button class="menu-item menu-sec" data-pagina="configuracoes">⚙️ Configurações</button>
+        <button class="menu-item ativo" data-pagina="painel">Painel</button>
+        <button class="menu-item" data-pagina="clientes">Clientes</button>
+        <button class="menu-item" data-pagina="tarefas">Tarefas</button>
+        <button class="menu-item" data-pagina="diario">Diário</button>
+        <button class="menu-item" data-pagina="projetos">Projetos</button>
+        <button class="menu-item menu-sec" data-pagina="calculadora">Calculadora</button>
+        <button class="menu-item menu-sec" data-pagina="funil">Funil de Vendas</button>
+        <button class="menu-item menu-sec" data-pagina="orcamentos">Orçamentos</button>
+        <button class="menu-item" data-pagina="pagamentos">Pagamentos</button>
+        <button class="menu-item menu-mais" id="menu-mais" aria-expanded="false">Mais</button>
+        <button class="menu-item menu-sec" data-pagina="despesas">Despesas</button>
+        <button class="menu-item menu-sec" data-pagina="prospeccao">Prospecção</button>
+        <button class="menu-item menu-sec" data-pagina="lembretes">Lembretes</button>
+        <button class="menu-item menu-sec" data-pagina="configuracoes">Configurações</button>
       </nav>
-      <p class="lateral-nota">Pequenos passos<br>todos os dias<br>viram entregas.</p>
-      <button id="btn-tema" class="btn-tema">🌙 Tema</button>
-      <button id="btn-sair" class="btn-tema btn-sair">🚪 Sair</button>
+            <button id="btn-tema" class="btn-tema">Tema</button>
+      <button id="btn-sair" class="btn-tema btn-sair">Sair</button>
     </aside>
 
     <!-- Conteúdo principal -->
@@ -74,10 +73,10 @@
         <h1 id="titulo-pagina">Painel</h1>
         <button class="cronometro-global" id="cronometro-global" style="display:none" title="Ir para o painel do cliente"></button>
         <div class="topo-direita">
-          <button class="lembretes-topo" id="lembretes-topo" title="Abrir a página de Lembretes"><span class="lembretes-titulo">🔔 Lembretes</span><b class="badge-contagem" id="lembretes-contagem">0</b></button>
+          <button class="lembretes-topo" id="lembretes-topo" title="Abrir a página de Lembretes"><span class="lembretes-titulo">Lembretes</span><b class="badge-contagem" id="lembretes-contagem">0</b></button>
           <div class="status-drive" id="status-drive">💾 Dados salvos localmente</div>
           <span class="versao-site" id="versao-site" title="Versão do site carregada agora"></span>
-          <button class="botao secundario pequeno" id="btn-atualizar-site" title="Recarrega o site ignorando o cache do navegador"><span class="icone-girar" style="display:inline-block">🔄</span> Atualizar</button>
+          <button class="botao secundario pequeno" id="btn-atualizar-site" title="Recarrega o site ignorando o cache do navegador">Atualizar</button>
         </div>
         </header>
 

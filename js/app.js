@@ -316,7 +316,7 @@ async function copiarLinkBriefing() {
 
 function aplicarTema(tema) {
   document.documentElement.setAttribute("data-tema", tema);
-  document.getElementById("btn-tema").textContent = tema === "escuro" ? "🌙 Tema" : "☀️ Tema";
+  document.getElementById("btn-tema").textContent = tema === "escuro" ? "Tema escuro" : "Tema claro";
 }
 
 function inicializarApp() {
@@ -329,7 +329,7 @@ function inicializarApp() {
   if (btnMais) btnMais.addEventListener("click", () => {
     const aberto = btnMais.closest(".menu").classList.toggle("aberto");
     btnMais.setAttribute("aria-expanded", aberto);
-    btnMais.textContent = aberto ? "⋯ Menos" : "⋯ Mais";
+    btnMais.textContent = aberto ? "Menos" : "Mais";
   });
 
   document.getElementById("btn-sair").addEventListener("click", sairDoSite);
