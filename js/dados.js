@@ -338,6 +338,15 @@ function normalizarDados(dados) {
     }
   }
   completo.brilhanteProspeccao2026 = true;
+  if (!dados.petshopAgroTechLigado2026) { // 07/12/2026: Henrique confirmou que o PetShop Agro Tech é o petshop da proposta de iFood e Mercado Livre
+    const pa = completo.clientes.find((c) => c.id === "cli-pasta-petshop-agro-tech");
+    if (pa) {
+      completo.demandas.forEach((d) => { if (!d.clienteId && /petshop/i.test(d.cliente || "")) d.clienteId = pa.id; });
+      pa.notas = pa.notas || [];
+      pa.notas.push({ id: "nota-petshop-proposta", data: new Date().toISOString(), texto: "Proposta (dez/2026): gerir a conta do iFood (a criar) e do Mercado Livre. Começa em jan/2027; combinado de 50% do lucro. Em dezembro: tarefas de preparação." });
+    }
+  }
+  completo.petshopAgroTechLigado2026 = !!completo.clientes.find((c) => c.id === "cli-pasta-petshop-agro-tech") || !!dados.petshopAgroTechLigado2026;
   // migração: etapas renomeadas ("Em andamento" -> "Ativos", "Entregue" -> "Inativos")
   completo.clientes.forEach((c) => {
     if (c.etapaFunil === "Em andamento") c.etapaFunil = "Ativos";
