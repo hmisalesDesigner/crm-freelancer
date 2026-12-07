@@ -1334,3 +1334,12 @@ html[data-tema] .card-tarefa .tarefa-select { color: var(--cor-texto); }
   .btn-tema { padding: 6px 8px; }
   .marca { display: none; }
 }
+
+/* ===== Painel v1.2.2: números soltos, sem caixas ===== */
+.faixa-hoje { gap: 12px 36px; padding: 2px 2px 14px; margin-bottom: 14px; border-bottom: 1px solid var(--cor-borda); grid-template-columns: repeat(auto-fit, minmax(120px, max-content)); }
+.fh-item.stat, button.fh-item.stat:hover { background: transparent; border: none; border-radius: 0; padding: 0; }
+button.fh-item.stat:hover .stat-num { color: var(--cor-primaria); }
+.fh-item.stat .barra-progresso { width: 120px; }
+.stat-num { font-size: 20px; }
+.grade-visao { align-items: start; }
+.card-tarefa.destaque .tarefa-corpo { border-color: var(--cor-borda); }
