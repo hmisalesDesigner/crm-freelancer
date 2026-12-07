@@ -1,186 +1,309 @@
 /**
- * clientes.js — Clientes: lista (tabela ou quadro por etapa) e a ficha de cada cliente
- * com contato, etapa, o que falta, projetos, tarefas e pagamentos num só lugar.
+ * clientes.js
+ * CRM de clientes: cadastro, histórico financeiro e consulta de CNPJ via BrasilAPI.
+ * BrasilAPI: https://brasilapi.com.br/api/cnpj/v1/{cnpj}  (gratuita, sem chave, dados da Receita Federal)
  */
-const ETAPAS_FUNIL = ["Prospecção", "Contato", "Briefing", "Orçamento enviado", "Fechado", "Ativos", "Inativos"];
-const PENDENCIAS_SUGERIDAS = ["Briefing", "Ativos (logo, fotos, textos)", "Aprovação da arte", "Aprovação do vídeo", "Pagamento da entrada", "Acesso às redes e contas"];
-const moeda = (v) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(Number(v) || 0);
-const semAcento = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\(.*?\)/g, "").trim();
-V2.vistaClientes = (() => { try { return localStorage.getItem("v2_vista_clientes") || "tabela"; } catch (e) { return "tabela"; } })();
 
-/* ---------- ligações entre cliente e o resto ---------- */
-function tarefasDoCliente(c) {
-  const n = semAcento(c.nome);
-  return (ESTADO.demandas || []).filter((d) => {
-    if (d.paiId) return false;
-    if (d.clienteId === c.id) return true;
-    const x = semAcento(d.cliente);
-    return x.length >= 3 && n.includes(x);
-  });
-}
-function pagamentosDoCliente(c) {
-  const fixo = ESTADO.configuracoes.clienteFixoId;
-  return (ESTADO.pagamentos || []).filter((p) => p.clienteId === c.id || (!p.clienteId && p.fixoMes && fixo === c.id))
-    .sort((a, b) => (b.vencimento || "").localeCompare(a.vencimento || ""));
-}
-function projetosDoCliente(c) { return (ESTADO.projetosVideo || []).filter((p) => p.clienteId === c.id); }
-function progressoProjeto(pj) {
-  const n = (pj.etapas || []).length || 1, mods = pj.modulos || [];
-  return { feitos: mods.filter((m) => (m.feitas || []).length >= n).length, total: mods.length, rotulo: (pj.rotulo || "item").toLowerCase() };
-}
-function estadoPagamento(p) {
-  if (p.pago) return { rot: "Pago", cls: "s-concluida" };
-  if (p.vencimento && p.vencimento < hojeISO()) return { rot: "Vencido", cls: "s-atraso" };
-  return { rot: "A vencer", cls: "s-aguardando" };
-}
-const abertasDe = (c) => tarefasDoCliente(c).filter((d) => d.status !== "concluida");
-const faltaDe = (c) => (c.pendencias || []).filter((x) => !x.feito);
-const aReceberDe = (c) => pagamentosDoCliente(c).filter((p) => !p.pago).reduce((s, p) => s + (Number(p.valor) || 0), 0);
+const ETAPAS_FUNIL = [
+  "Prospecção",
+  "Contato",
+  "Briefing",
+  "Orçamento enviado",
+  "Fechado",
+  "Ativos",
+  "Inativos",
+];
 
-/* ---------- lista ---------- */
-function nomesSemFicha() {
-  const fichas = (ESTADO.clientes || []).map((c) => semAcento(c.nome));
-  const vistos = {};
-  (ESTADO.demandas || []).filter((d) => !d.paiId && d.status !== "concluida" && d.cliente).forEach((d) => {
-    const x = semAcento(d.cliente);
-    if (x.length >= 3 && !d.clienteId && !fichas.some((f) => f.includes(x))) vistos[x] = d.cliente.replace(/\s*\(.*?\)\s*/g, "").trim();
-  });
-  return Object.values(vistos);
+async function consultarCNPJ(cnpj) {
+  const limpo = cnpj.replace(/\D/g, "");
+  if (limpo.length !== 14) throw new Error("CNPJ inválido. Use 14 números.");
+  const resp = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${limpo}`);
+  if (!resp.ok) throw new Error("CNPJ não encontrado na BrasilAPI.");
+  const dados = await resp.json();
+  return {
+    razaoSocial: dados.razao_social || "",
+    capitalSocial: dados.capital_social || 0,
+    situacao: dados.descricao_situacao_cadastral || "",
+    municipio: dados.municipio || "",
+    uf: dados.uf || "",
+  };
 }
-function htmlTabelaClientes(lista) {
-  const linhas = lista.map((c) => {
-    const proj = projetosDoCliente(c).length, ab = abertasDe(c).length, fl = faltaDe(c).length, rec = aReceberDe(c);
-    return `<tr class="linha" data-cliente="${esc(c.id)}">
-      <td class="titulo">${esc(c.nome)}</td>
-      <td><select class="sel-etapa" data-etapa-de="${esc(c.id)}">${ETAPAS_FUNIL.map((e) => `<option${e === c.etapaFunil ? " selected" : ""}>${esc(e)}</option>`).join("")}</select></td>
-      <td class="oculta-cel">${esc(c.contato || c.telefone || c.email || "")}</td>
-      <td class="num oculta-cel">${proj || ""}</td><td class="num">${ab || ""}</td>
-      <td class="num">${fl ? `<span class="pilula s-aguardando">${fl}</span>` : ""}</td>
-      <td class="num ${rec ? "" : "suave"}">${rec ? moeda(rec) : ""}</td></tr>`;
-  }).join("");
-  return `<div class="rolagem-x"><table class="tabela"><thead><tr><th>Cliente</th><th>Etapa</th><th class="oculta-cel">Contato</th><th class="num oculta-cel">Projetos</th><th class="num">Tarefas</th><th class="num">Falta</th><th class="num">A receber</th></tr></thead><tbody>${linhas}</tbody></table></div>`;
-}
-function htmlQuadroClientes(lista) {
-  return `<div class="quadro">${ETAPAS_FUNIL.filter((e) => lista.some((c) => c.etapaFunil === e) || ["Ativos", "Prospecção"].includes(e)).map((e) => {
-    const col = lista.filter((c) => c.etapaFunil === e);
-    return `<section class="coluna" data-etapa="${esc(e)}"><div class="coluna-cab"><span class="pilula s-fazer">${esc(e)}</span><span class="n">${col.length}</span></div>
-      ${col.map((c) => { const ab = abertasDe(c).length, fl = faltaDe(c).length; return `<div class="cartao" draggable="true" data-cliente="${esc(c.id)}"><div class="cartao-titulo">${esc(c.nome)}</div>
-        <div class="cartao-meta">${c.contato ? `<span>${esc(c.contato)}</span>` : ""}${ab ? `<span>${ab} tarefa(s)</span>` : ""}${fl ? `<span>falta ${fl}</span>` : ""}</div></div>`; }).join("")}
-    </section>`;
-  }).join("")}</div>`;
-}
-function desenharClientes() {
-  const q = (V2.buscaClientes || "").trim().toLowerCase();
-  const lista = (ESTADO.clientes || []).filter((c) => !q || c.nome.toLowerCase().includes(q)).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-  const orfaos = nomesSemFicha();
-  const foco = document.activeElement && document.activeElement.id === "busca-clientes";
-  el("pagina").innerHTML = `
-    <header class="pagina-cab"><div class="icone">👥</div><h1>Clientes</h1></header>
-    <div class="barra">
-      <div class="abas">
-        <button class="aba${V2.vistaClientes === "tabela" ? " ativa" : ""}" data-vista-cli="tabela">Tabela</button>
-        <button class="aba${V2.vistaClientes === "quadro" ? " ativa" : ""}" data-vista-cli="quadro">Por etapa</button>
-      </div>
-      <input id="busca-clientes" type="search" placeholder="Buscar" value="${esc(V2.buscaClientes || "")}">
-      <button class="botao-novo" id="btn-novo-cliente">Novo cliente</button>
+
+function renderizarPaginaClientes() {
+  const container = document.getElementById("pagina-clientes");
+
+  container.innerHTML = `
+    <div style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;">
+      <button class="botao" id="btn-novo-cliente">+ Novo Cliente</button>
+      <button class="botao secundario" id="btn-copiar-link-briefing" title="Link público para o cliente responder o briefing">🔗 Copiar link do briefing</button>
     </div>
-    ${lista.length ? (V2.vistaClientes === "quadro" ? htmlQuadroClientes(lista) : htmlTabelaClientes(lista)) : `<p class="vazio">Nenhum cliente ainda.</p>`}
-    ${orfaos.length ? `<div class="sem-ficha"><p>Tarefas de clientes sem ficha:</p>${orfaos.map((n) => `<button class="mais" data-criar-ficha="${esc(n)}">${esc(n)} — criar ficha</button>`).join("")}</div>` : ""}`;
-  if (foco) { const b = el("busca-clientes"); b.focus(); b.setSelectionRange(b.value.length, b.value.length); }
-}
-function criarCliente(nome) {
-  const id = gerarId();
-  atualizarEstado((e) => { e.clientes.push({ id, nome, contato: "", telefone: "", email: "", etapaFunil: "Prospecção", demanda: "", foto: "", historicoFinanceiro: [], notas: [], pendencias: [], criadoEm: new Date().toISOString() }); });
-  irPara("cliente/" + encodeURIComponent(id));
-}
+    <table class="tabela">
+      <thead>
+        <tr>
+          <th>Nome</th><th>Contato</th><th>Demanda</th><th>Etapa</th><th>Próx. contato</th><th>Total faturado</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="tabela-clientes-corpo"></tbody>
+    </table>
 
-/* ---------- ficha ---------- */
-function htmlPendencias(c) {
-  const lista = c.pendencias || [], feitas = lista.filter((x) => x.feito).length;
-  return `<h3>O que falta <span class="n">${lista.length ? `${feitas} de ${lista.length}` : ""}</span></h3>
-    ${lista.map((x) => `<label class="pend${x.feito ? " feito" : ""}"><input type="checkbox" data-pend="${esc(x.id)}"${x.feito ? " checked" : ""}><span>${esc(x.texto)}</span><button class="x" data-pend-del="${esc(x.id)}" aria-label="Remover">×</button></label>`).join("")}
-    <input class="nova-campo discreto" id="nova-pend" list="lista-pend" placeholder="+ O que falta? (briefing, ativos, aprovação…)">
-    <datalist id="lista-pend">${PENDENCIAS_SUGERIDAS.filter((s) => !lista.some((x) => x.texto === s)).map((s) => `<option value="${esc(s)}">`).join("")}</datalist>`;
-}
-function htmlFicha(c) {
-  const projs = projetosDoCliente(c), tarefas = ordenar(tarefasDoCliente(c).filter((d) => d.status !== "concluida"), "x"), pags = pagamentosDoCliente(c);
-  const rec = aReceberDe(c);
-  return `
-  <p class="voltar"><button class="link" data-voltar="1">← Clientes</button></p>
-  <header class="pagina-cab ficha-cab"><input class="ficha-titulo" id="f-nome" value="${esc(c.nome)}" aria-label="Nome do cliente"></header>
-  <div class="props ficha-props">
-    <label for="f-etapa">Etapa</label><select id="f-etapa">${ETAPAS_FUNIL.map((e) => `<option${e === c.etapaFunil ? " selected" : ""}>${esc(e)}</option>`).join("")}</select>
-    <label for="f-contato">Contato</label><input id="f-contato" value="${esc(c.contato || "")}" placeholder="Nome da pessoa">
-    <label for="f-telefone">Telefone</label><input id="f-telefone" value="${esc(c.telefone || "")}" placeholder="WhatsApp ou telefone">
-    <label for="f-email">E-mail</label><input id="f-email" type="email" value="${esc(c.email || "")}" placeholder="email@empresa.com">
-    <label for="f-proximo">Próximo contato</label><input id="f-proximo" type="date" value="${esc(c.proximoContato || "")}">
-  </div>
-  <div class="ficha-grade">
-    <section class="bloco" id="bloco-pend">${htmlPendencias(c)}</section>
-    <section class="bloco"><h3>Projetos <span class="n">${projs.length || ""}</span></h3>
-      ${projs.length ? projs.map((pj) => { const g = progressoProjeto(pj); return `<div class="linha-simples"><span>${esc(pj.nome)}</span><span class="suave">${g.feitos} de ${g.total} ${esc(g.rotulo === "item" ? "itens" : g.rotulo + "s")}</span></div>`; }).join("") : `<p class="vazio">Sem projetos.</p>`}
-    </section>
-    <section class="bloco largo"><h3>Tarefas em aberto <span class="n">${tarefas.length || ""}</span></h3>
-      ${tarefas.length ? tarefas.map((d) => `<div class="linha-simples clicavel" data-id="${esc(d.id)}">${pilula(d.status)}<span class="grande">${esc(d.titulo)}</span><span class="${atrasada(d) ? "atraso" : "suave"}">${dataDe(d) ? formatarDataBR(dataDe(d)) : ""}</span></div>`).join("") : `<p class="vazio">Nada em aberto.</p>`}
-      <input class="nova-campo discreto" id="nova-tarefa-cli" placeholder="+ Nova tarefa para este cliente">
-    </section>
-    <section class="bloco largo"><h3>Pagamentos <span class="n">${rec ? "a receber " + moeda(rec) : ""}</span></h3>
-      ${pags.length ? pags.slice(0, 8).map((p) => { const st = estadoPagamento(p); return `<label class="linha-simples"><input type="checkbox" data-pago="${esc(p.id)}"${p.pago ? " checked" : ""} aria-label="Pago"><span class="grande">${esc(p.descricao || "Pagamento")}</span><span class="suave">${p.vencimento ? formatarDataBR(p.vencimento) : ""}</span><span class="valor">${moeda(p.valor)}</span><span class="pilula ${st.cls}">${st.rot}</span></label>`; }).join("") : `<p class="vazio">Sem pagamentos registrados.</p>`}
-    </section>
-    <section class="bloco largo"><h3>Notas</h3>
-      ${(c.notas || []).slice().reverse().map((n) => `<div class="nota-item"><span class="suave">${formatarDataBR((n.data || "").slice(0, 10))}</span> ${esc(n.texto)}</div>`).join("")}
-      <input class="nova-campo discreto" id="nova-nota" placeholder="+ Anotar algo sobre o cliente">
-    </section>
-  </div>
-  <p class="rodape-ficha"><button class="perigo link" data-excluir-cliente="1">Excluir cliente</button></p>`;
-}
-function desenharFicha(id) {
-  const c = (ESTADO.clientes || []).find((x) => x.id === id);
-  el("pagina").innerHTML = c ? htmlFicha(c) : `<p class="voltar"><button class="link" data-voltar="1">← Clientes</button></p><p class="vazio">Cliente não encontrado.</p>`;
-}
+    <div id="modal-cliente" style="display:none; margin-top:20px;">
+      <h3 id="modal-cliente-titulo">Novo Cliente</h3>
+      <div class="layout-duas-colunas">
+        <div>
+          <div class="avatar-upload">
+            <div class="preview" id="cli-foto-preview">?</div>
+            <label class="botao secundario pequeno" style="cursor:pointer;">
+              📷 Anexar foto (print do contato)
+              <input type="file" id="cli-foto-input" accept="image/*" style="display:none;">
+            </label>
+          </div>
+          <div class="form-grid">
+            <div class="campo"><label>Nome</label><input id="cli-nome"></div>
+            <div class="campo"><label>Contato (WhatsApp/e-mail)</label><input id="cli-contato"></div>
+            <div class="campo">
+              <label>CNPJ (opcional)</label>
+              <div style="display:flex; gap:6px;">
+                <input id="cli-cnpj" placeholder="00000000000000">
+                <button class="botao secundario pequeno" id="btn-consultar-cnpj">Buscar CNPJ</button>
+              </div>
+            </div>
+            <div class="campo"><label>Razão Social</label><input id="cli-razao" readonly></div>
+            <div class="campo"><label>Capital Social</label><input id="cli-capital" readonly></div>
+            <div class="campo"><label>Próximo contato (follow-up)</label><input type="date" id="cli-proximo"></div>
+            <div class="campo"><label>🎂 Aniversário (cliente ou empresa)</label><input type="date" id="cli-aniversario"></div>
+            <div class="campo">
+              <label>Etapa no funil</label>
+              <select id="cli-etapa">${ETAPAS_FUNIL.map((e) => `<option value="${e}">${e}</option>`).join("")}</select>
+            </div>
+          </div>
+          <div class="campo" style="margin-top:12px; max-width:700px;">
+            <label>Demanda</label>
+            <textarea id="cli-demanda"></textarea>
+          </div>
+          <div class="campo" style="margin-top:14px; max-width:700px;">
+            <label>Anotações (histórico de conversas e combinados)</label>
+            <div style="display:flex; gap:6px;">
+              <input id="cli-nota-texto" placeholder="Ex: pediu mais 2 reels; prefere falar à tarde">
+              <button class="botao secundario pequeno" id="btn-add-nota" type="button">+ Anotar</button>
+            </div>
+            <div id="cli-notas" class="lista-notas"></div>
+          </div>
+          <div id="cli-cnpj-status" class="aviso" style="display:none; max-width:700px;"></div>
+        </div>
 
-/* ---------- eventos ---------- */
-function fichaAtual() { const p = paginaAtual(); return p.nome === "cliente" ? p.id : null; }
-function editarCliente(id, fn) { atualizarEstado((e) => { const c = e.clientes.find((x) => x.id === id); if (c) fn(c, e); }); }
+        <div class="painel-lateral-resumo">
+          <h4>Dados da Empresa</h4>
+          <div class="linha-resumo"><span class="rotulo">Empresa</span><span class="valor" id="resumo-cli-nome">—</span></div>
+          <div class="linha-resumo"><span class="rotulo">Capital</span><span class="valor" id="resumo-cli-capital">—</span></div>
+          <div class="linha-resumo"><span class="rotulo">Demanda</span><span class="valor" id="resumo-cli-demanda">—</span></div>
+          <button class="botao" id="btn-salvar-cliente" style="width:100%; margin-top:10px;">Cadastrar</button>
+          <button class="botao secundario" id="btn-cancelar-cliente" style="width:100%; margin-top:8px;">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  `;
 
-function ligarEventosClientes() {
-  const pagina = el("pagina");
-  pagina.addEventListener("click", (ev) => {
-    const t = ev.target;
-    const v = t.closest("[data-vista-cli]"); if (v) { V2.vistaClientes = v.dataset.vistaCli; try { localStorage.setItem("v2_vista_clientes", V2.vistaClientes); } catch (e) {} desenhar(); return; }
-    if (t.closest("#btn-novo-cliente")) { const n = prompt("Nome do cliente:"); if (n && n.trim()) criarCliente(n.trim()); return; }
-    const cr = t.closest("[data-criar-ficha]"); if (cr) { criarCliente(cr.dataset.criarFicha); return; }
-    if (t.closest("[data-voltar]")) { irPara("clientes"); return; }
-    const id = fichaAtual();
-    if (id) {
-      const del = t.closest("[data-pend-del]"); if (del) { editarCliente(id, (c) => { c.pendencias = (c.pendencias || []).filter((x) => x.id !== del.dataset.pendDel); }); desenhar(); return; }
-      if (t.closest("[data-excluir-cliente]")) { if (confirm("Excluir este cliente? As tarefas e os pagamentos dele continuam guardados.")) { atualizarEstado((e) => { e.clientes = e.clientes.filter((x) => x.id !== id); }); irPara("clientes"); } return; }
+  let clienteEditandoId = null;
+  let fotoAtualBase64 = "";
+  let notasAtuais = [];
+
+  function desenharNotas() {
+    const alvo = document.getElementById("cli-notas");
+    alvo.innerHTML = [...notasAtuais].sort((a, b) => b.data.localeCompare(a.data)).map((n) => `
+      <div class="nota-item">
+        <span class="nota-data">${new Date(n.data).toLocaleDateString("pt-BR")}</span>
+        <span class="nota-texto">${escaparHtml(n.texto)}</span>
+        <button class="botao perigo pequeno" type="button" data-del-nota="${n.id}" aria-label="Apagar anotação">✕</button>
+      </div>`).join("") || `<span class="card-sub">Nenhuma anotação ainda.</span>`;
+    alvo.querySelectorAll("[data-del-nota]").forEach((b) => b.addEventListener("click", () => {
+      notasAtuais = notasAtuais.filter((n) => n.id !== b.dataset.delNota);
+      desenharNotas();
+    }));
+  }
+
+  function atualizarResumoLateral() {
+    document.getElementById("resumo-cli-nome").textContent = document.getElementById("cli-nome").value || "—";
+    document.getElementById("resumo-cli-capital").textContent = document.getElementById("cli-capital").value || "—";
+    document.getElementById("resumo-cli-demanda").textContent = document.getElementById("cli-demanda").value || "—";
+  }
+
+  function atualizarPreviewFoto() {
+    const preview = document.getElementById("cli-foto-preview");
+    if (fotoAtualBase64) {
+      preview.innerHTML = `<img src="${fotoAtualBase64}" alt="">`;
+    } else {
+      const nome = document.getElementById("cli-nome").value.trim();
+      preview.textContent = nome ? nome.split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase() : "?";
     }
-    if (document.querySelector(".ficha-grade") && t.closest("[data-id]")) return; // tarefas da ficha: tratadas pelo evento das tarefas
-    const linha = t.closest("[data-cliente]"); if (linha && !t.closest("select")) irPara("cliente/" + encodeURIComponent(linha.dataset.cliente));
+  }
+
+  function desenharTabela() {
+    const corpo = document.getElementById("tabela-clientes-corpo");
+    corpo.innerHTML = ESTADO.clientes
+      .map((c) => {
+        const total = (c.historicoFinanceiro || []).reduce((s, h) => s + Number(h.valor || 0), 0);
+        const iniciais = (c.nome || "?").trim().split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
+        const avatarHtml = c.foto
+          ? `<img src="${c.foto}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;">`
+          : `<span style="display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--cor-primaria-clara);color:var(--cor-primaria);align-items:center;justify-content:center;font-size:11px;font-weight:700;vertical-align:middle;margin-right:8px;">${iniciais}</span>`;
+        return `
+          <tr data-ver-linha="${c.id}" style="cursor:pointer;" title="Ver painel deste cliente">
+            <td>${avatarHtml}<span class="nome-cliente">${escaparHtml(c.nome)}</span></td>
+            <td>${escaparHtml(c.contato || "-")}</td>
+            <td>${escaparHtml((c.demanda || "").slice(0, 40))}</td>
+            <td>${escaparHtml(c.etapaFunil)}</td>
+            <td>${c.proximoContato ? formatarDataBR(c.proximoContato) : "-"}</td>
+            <td>${formatarMoeda(total)}</td>
+            <td>
+              <button class="botao secundario pequeno" data-editar="${c.id}">Editar</button>
+              <button class="botao perigo pequeno" data-excluir="${c.id}">Excluir</button>
+            </td>
+          </tr>`;
+      })
+      .join("") || `<tr><td colspan="7" style="text-align:center; color:var(--cor-texto-suave);">Nenhum cliente cadastrado ainda.</td></tr>`;
+
+    corpo.querySelectorAll("[data-ver-linha]").forEach((linha) =>
+      linha.addEventListener("click", (ev) => {
+        if (ev.target.closest("[data-editar], [data-excluir]")) return;
+        abrirPainelCliente(linha.dataset.verLinha);
+      })
+    );
+    corpo.querySelectorAll("[data-editar]").forEach((btn) =>
+      btn.addEventListener("click", () => abrirModal(btn.dataset.editar))
+    );
+    corpo.querySelectorAll("[data-excluir]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        if (!confirm("Excluir este cliente?")) return;
+        atualizarEstado((estado) => {
+          estado.clientes = estado.clientes.filter((c) => c.id !== btn.dataset.excluir);
+        });
+        desenharTabela();
+        atualizarPainel();
+      })
+    );
+  }
+
+  function abrirModal(id) {
+    clienteEditandoId = id || null;
+    const modal = document.getElementById("modal-cliente");
+    modal.style.display = "block";
+    document.getElementById("modal-cliente-titulo").textContent = id ? "Editar Cliente" : "Novo Cliente";
+
+    const cliente = id ? ESTADO.clientes.find((c) => c.id === id) : null;
+    document.getElementById("cli-nome").value = cliente?.nome || "";
+    document.getElementById("cli-contato").value = cliente?.contato || "";
+    document.getElementById("cli-cnpj").value = cliente?.cnpj || "";
+    document.getElementById("cli-razao").value = cliente?.razaoSocial || "";
+    document.getElementById("cli-capital").value = cliente?.capitalSocial ? formatarMoeda(cliente.capitalSocial) : "";
+    document.getElementById("cli-etapa").value = cliente?.etapaFunil || "Prospecção";
+    document.getElementById("cli-demanda").value = cliente?.demanda || "";
+    document.getElementById("cli-proximo").value = cliente?.proximoContato || "";
+    document.getElementById("cli-aniversario").value = cliente?.aniversario || "";
+    document.getElementById("cli-cnpj-status").style.display = "none";
+    fotoAtualBase64 = cliente?.foto || "";
+    notasAtuais = (cliente?.notas || []).map((n) => ({ ...n }));
+    document.getElementById("cli-nota-texto").value = "";
+    desenharNotas();
+    atualizarPreviewFoto();
+    atualizarResumoLateral();
+  }
+
+  function adicionarNota() {
+    const campo = document.getElementById("cli-nota-texto");
+    const texto = campo.value.trim();
+    if (!texto) return;
+    notasAtuais.push({ id: gerarId(), data: new Date().toISOString(), texto });
+    campo.value = "";
+    desenharNotas();
+  }
+  document.getElementById("btn-add-nota").addEventListener("click", adicionarNota);
+  document.getElementById("cli-nota-texto").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); adicionarNota(); } });
+
+  document.getElementById("btn-novo-cliente").addEventListener("click", () => abrirModal(null));
+  document.getElementById("btn-copiar-link-briefing").addEventListener("click", copiarLinkBriefing);
+  document.getElementById("btn-cancelar-cliente").addEventListener("click", () => {
+    document.getElementById("modal-cliente").style.display = "none";
   });
-  pagina.addEventListener("change", (ev) => {
-    const t = ev.target, id = fichaAtual();
-    if (t.dataset.etapaDe) { editarCliente(t.dataset.etapaDe, (c) => { c.etapaFunil = t.value; }); return; }
-    if (!id) return;
-    const campos = { "f-etapa": "etapaFunil", "f-contato": "contato", "f-telefone": "telefone", "f-email": "email", "f-proximo": "proximoContato" };
-    if (campos[t.id]) { editarCliente(id, (c) => { c[campos[t.id]] = t.value.trim(); }); return; }
-    if (t.id === "f-nome") { if (!t.value.trim()) { desenhar(); return; } editarCliente(id, (c) => { c.nome = t.value.trim(); }); return; }
-    if (t.dataset.pend) { editarCliente(id, (c) => { const x = (c.pendencias || []).find((y) => y.id === t.dataset.pend); if (x) x.feito = t.checked; }); desenhar(); return; }
-    if (t.dataset.pago) { atualizarEstado((e) => { const p = e.pagamentos.find((y) => y.id === t.dataset.pago); if (p) { p.pago = t.checked; p.dataPagamento = t.checked ? hojeISO() : null; } }); desenhar(); }
+
+  container.querySelectorAll("#cli-nome, #cli-capital, #cli-demanda").forEach((el) =>
+    el.addEventListener("input", () => { atualizarResumoLateral(); atualizarPreviewFoto(); })
+  );
+
+  document.getElementById("cli-foto-input").addEventListener("change", (e) => {
+    const arquivo = e.target.files[0];
+    if (!arquivo) return;
+    const leitor = new FileReader();
+    leitor.onload = (ev) => {
+      fotoAtualBase64 = ev.target.result;
+      atualizarPreviewFoto();
+    };
+    leitor.readAsDataURL(arquivo);
   });
-  pagina.addEventListener("input", (ev) => { if (ev.target.id === "busca-clientes") { V2.buscaClientes = ev.target.value; desenhar(); } });
-  pagina.addEventListener("keydown", (ev) => {
-    if (ev.key !== "Enter") return;
-    const t = ev.target, id = fichaAtual(), txt = (t.value || "").trim();
-    if (!id || !txt) return;
-    if (t.id === "nova-pend") { editarCliente(id, (c) => { (c.pendencias = c.pendencias || []).push({ id: gerarId(), texto: txt, feito: false, criadaEm: hojeISO() }); }); desenhar(); const n = el("nova-pend"); if (n) n.focus(); }
-    if (t.id === "nova-tarefa-cli") { atualizarEstado((e) => { const c = e.clientes.find((x) => x.id === id); e.demandas.push({ id: gerarId(), cliente: c.nome, clienteId: c.id, titulo: txt, data: hojeISO(), planejadaPara: hojeISO(), status: "fazer", criadaEm: hojeISO() }); }); desenhar(); const n = el("nova-tarefa-cli"); if (n) n.focus(); }
-    if (t.id === "nova-nota") { editarCliente(id, (c) => { (c.notas = c.notas || []).push({ id: gerarId(), data: new Date().toISOString(), texto: txt }); }); desenhar(); const n = el("nova-nota"); if (n) n.focus(); }
+
+  document.getElementById("btn-consultar-cnpj").addEventListener("click", async () => {
+    const statusEl = document.getElementById("cli-cnpj-status");
+    statusEl.style.display = "block";
+    statusEl.className = "aviso";
+    statusEl.textContent = "Consultando BrasilAPI...";
+    try {
+      const dados = await consultarCNPJ(document.getElementById("cli-cnpj").value);
+      document.getElementById("cli-razao").value = dados.razaoSocial;
+      document.getElementById("cli-capital").value = formatarMoeda(dados.capitalSocial);
+      statusEl.textContent = `✅ ${dados.razaoSocial} — ${dados.situacao} — ${dados.municipio}/${dados.uf}`;
+      atualizarResumoLateral();
+    } catch (e) {
+      statusEl.textContent = "⚠️ " + e.message;
+    }
   });
-  // quadro por etapa: arrastar o cliente para outra coluna muda a etapa
-  let arrastado = null;
-  pagina.addEventListener("dragstart", (ev) => { const c = ev.target.closest("[data-cliente].cartao"); if (c) { arrastado = c.dataset.cliente; ev.dataTransfer.setData("text/plain", arrastado); } });
-  pagina.addEventListener("dragover", (ev) => { if (arrastado && ev.target.closest(".coluna[data-etapa]")) ev.preventDefault(); });
-  pagina.addEventListener("drop", (ev) => { const col = ev.target.closest(".coluna[data-etapa]"); if (!col || !arrastado) return; ev.preventDefault(); const id = arrastado; arrastado = null; editarCliente(id, (c) => { c.etapaFunil = col.dataset.etapa; }); desenhar(); });
+
+  document.getElementById("btn-salvar-cliente").addEventListener("click", () => {
+    const nome = document.getElementById("cli-nome").value.trim();
+    if (!nome) { alert("Informe o nome do cliente."); return; }
+
+    adicionarNota(); // não perde a anotação digitada e ainda não adicionada
+    const capitalTexto = document.getElementById("cli-capital").value;
+    const capitalNumero = Number(capitalTexto.replace(/[^\d,]/g, "").replace(",", ".")) || 0;
+
+    atualizarEstado((estado) => {
+      if (clienteEditandoId) {
+        const c = estado.clientes.find((x) => x.id === clienteEditandoId);
+        Object.assign(c, {
+          nome,
+          contato: document.getElementById("cli-contato").value,
+          cnpj: document.getElementById("cli-cnpj").value,
+          razaoSocial: document.getElementById("cli-razao").value,
+          capitalSocial: capitalNumero,
+          etapaFunil: document.getElementById("cli-etapa").value,
+          demanda: document.getElementById("cli-demanda").value,
+          proximoContato: document.getElementById("cli-proximo").value,
+          aniversario: document.getElementById("cli-aniversario").value,
+          foto: fotoAtualBase64,
+          notas: notasAtuais,
+        });
+      } else {
+        estado.clientes.push({
+          id: gerarId(),
+          nome,
+          contato: document.getElementById("cli-contato").value,
+          cnpj: document.getElementById("cli-cnpj").value,
+          razaoSocial: document.getElementById("cli-razao").value,
+          capitalSocial: capitalNumero,
+          etapaFunil: document.getElementById("cli-etapa").value,
+          demanda: document.getElementById("cli-demanda").value,
+          proximoContato: document.getElementById("cli-proximo").value,
+          aniversario: document.getElementById("cli-aniversario").value,
+          foto: fotoAtualBase64,
+          historicoFinanceiro: [],
+          notas: notasAtuais,
+          criadoEm: new Date().toISOString(),
+        });
+      }
+    });
+
+    document.getElementById("modal-cliente").style.display = "none";
+    desenharTabela();
+    atualizarPainel();
+  });
+
+  desenharTabela();
 }
