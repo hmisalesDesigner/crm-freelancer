@@ -4,28 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CRM Freelancer</title>
-<meta name="theme-color" content="#4f46e5">
+<meta name="theme-color" content="#191919">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="icon" type="image/png" href="icone-192.png">
 <script>
   // Versão do site: muda a cada publicação (e a cada clique em "Atualizar") para o navegador nunca reaproveitar arquivos antigos.
-  window.VERSAO_SITE = "1.2.3";
+  window.VERSAO_SITE = "2.0";
   (function () {
-    // A versão dos arquivos é SEMPRE a da publicação. O "_v" do botão Atualizar só entra como sufixo,
-    // senão um "_v" antigo preso na barra de endereço faria o site carregar para sempre os arquivos velhos.
     var forcar = new URLSearchParams(location.search).get("_v");
     window.__v = encodeURIComponent(window.VERSAO_SITE + (forcar ? "-" + forcar : ""));
-    document.write('<link rel="stylesheet" href="css/estilo.css?v=' + window.__v + '">');
-
-    // Lista de scripts (em ordem de execução). O histórico de demandas (demandas-seed.js, ~200 KB) só é baixado
-    // na primeira vez: depois que o histórico já foi importado ele não é mais necessário.
-    var arquivos = ["js/demandas-seed.js", "js/dados.js", "js/utilitarios.js", "js/calculadora.js", "js/clientes.js", "js/funil.js", "js/orcamentos.js", "js/prospeccao.js", "js/pagamentos.js", "js/tempo.js", "js/despesas.js", "js/demandas.js", "js/tarefas.js", "js/diario.js", "js/avaliacoes.js", "js/followup.js", "js/grafico.js", "js/lembretes.js", "js/exportar.js", "js/documentos.js", "js/contratos-modelos.js", "js/contratos.js", "js/cliente-extras.js", "js/projetos.js", "js/projetos-hub.js", "js/rotinas.js", "js/parceria.js", "js/relatorio.js", "js/painel-cliente.js", "js/painel-visao.js", "js/painel-dia.js", "js/app.js", "js/login.js", "js/google-drive.js"];
+    document.write('<link rel="stylesheet" href="css/v2.css?v=' + window.__v + '">');
+    // O histórico de demandas (demandas-seed.js, ~200 KB) só é baixado na primeira vez.
+    var arquivos = ["js/demandas-seed.js", "js/dados.js", "js/utilitarios.js", "js/demandas.js", "js/recorrencia.js", "js/login.js", "js/google-drive.js", "js/v2.js"];
     var jaImportou = false;
     try { jaImportou = (localStorage.getItem("crm_freelancer_dados_v1") || "").indexOf('"demandasVespor":true') !== -1; } catch (e) {}
     if (jaImportou) arquivos.shift();
     window.__scripts = arquivos;
-    // Baixa todos os scripts em paralelo desde o início (a execução continua em ordem, logo abaixo).
     arquivos.forEach(function (a) { document.write('<link rel="preload" as="script" href="' + a + '?v=' + window.__v + '">'); });
   })();
 </script>
@@ -34,185 +29,32 @@
 <body>
 
   <div id="tela-carregando">
-    <div class="logo">CRM <span>Freelancer</span></div>
+    <div class="logo">CRM Freelancer</div>
     <div class="carregando-spinner"></div>
   </div>
 
   <div class="app" style="display:none;">
-
-    <!-- Barra lateral -->
-    <aside class="barra-lateral">
-      <div class="marca">
-        <div class="marca-icone">CRM</div>
-        <div><div class="logo">CRM <span>Freelancer</span></div><small>Planejar · Focar · Entregar</small></div>
-      </div>
+    <aside class="lateral">
+      <div class="marca">CRM Freelancer</div>
       <nav class="menu">
-        <button class="menu-item ativo" data-pagina="painel">Painel</button>
-        <button class="menu-item" data-pagina="clientes">Clientes</button>
-        <button class="menu-item" data-pagina="tarefas">Tarefas</button>
-        <button class="menu-item" data-pagina="diario">Diário</button>
-        <button class="menu-item" data-pagina="projetos">Projetos</button>
-        <button class="menu-item menu-sec" data-pagina="calculadora">Calculadora</button>
-        <button class="menu-item menu-sec" data-pagina="funil">Funil de Vendas</button>
-        <button class="menu-item menu-sec" data-pagina="orcamentos">Orçamentos</button>
-        <button class="menu-item" data-pagina="pagamentos">Pagamentos</button>
-        <button class="menu-item menu-mais" id="menu-mais" aria-expanded="false">Mais</button>
-        <button class="menu-item menu-sec" data-pagina="despesas">Despesas</button>
-        <button class="menu-item menu-sec" data-pagina="prospeccao">Prospecção</button>
-        <button class="menu-item menu-sec" data-pagina="lembretes">Lembretes</button>
-        <button class="menu-item menu-sec" data-pagina="configuracoes">Configurações</button>
+        <button class="menu-item ativo" data-pagina="tarefas">Tarefas</button>
       </nav>
-            <button id="btn-tema" class="btn-tema">Tema</button>
-      <button id="btn-sair" class="btn-tema btn-sair">Sair</button>
+      <div class="lateral-rodape">
+        <span id="status-drive" class="status-drive"></span>
+        <button id="btn-atualizar-site" class="link">Atualizar <small id="versao-site"></small></button>
+        <button id="btn-tema" class="link">Tema</button>
+        <button id="btn-sair" class="link">Sair</button>
+      </div>
     </aside>
 
-    <!-- Conteúdo principal -->
     <main class="conteudo">
-
-      <header class="topo">
-        <h1 id="titulo-pagina">Painel</h1>
-        <button class="cronometro-global" id="cronometro-global" style="display:none" title="Ir para o painel do cliente"></button>
-        <div class="topo-direita">
-          <button class="lembretes-topo" id="lembretes-topo" title="Abrir a página de Lembretes"><span class="lembretes-titulo">Lembretes</span><b class="badge-contagem" id="lembretes-contagem">0</b></button>
-          <div class="status-drive" id="status-drive">💾 Dados salvos localmente</div>
-          <span class="versao-site" id="versao-site" title="Versão do site carregada agora"></span>
-          <button class="botao secundario pequeno" id="btn-atualizar-site" title="Recarrega o site ignorando o cache do navegador">Atualizar</button>
-        </div>
-        </header>
-
-      <section id="pagina-painel" class="pagina ativa">
-        <div class="hero" id="hero-painel"></div>
-        <div class="faixa-hoje" id="faixa-hoje"></div>
-
-        <div class="grade-visao">
-          <div class="cartao-visao" id="painel-projetos"></div>
-          <div class="cartao-visao" id="painel-semana-grade"></div>
-        </div>
-
-        <div class="secao-dia">
-          <div class="cabecalho-secao">
-            <h3 class="titulo-pilula">Clientes <b id="painel-clientes-contagem">0</b></h3>
-            <div class="filtros-dia" id="painel-clientes-filtros"></div>
-          </div>
-          <div class="grade-tarefas" id="painel-clientes"></div>
-        </div>
-
-        <div class="secao-dia">
-          <div class="cabecalho-secao">
-            <h3 class="titulo-pilula">Novos leads <b id="painel-leads-contagem">0</b></h3>
-            <div class="filtros-dia" id="painel-leads-filtros"></div>
-          </div>
-          <div class="grade-leads grade-painel" id="painel-leads"></div>
-        </div>
-        
-        
-        <details class="visao-geral" id="visao-geral">
-          <summary>Faturamento e demandas</summary>
-          <div class="cards-resumo cards-resumo-mock">
-          <div class="card">
-            <span class="card-label">Faturamento no ano (MEI)</span>
-            <span class="card-valor" id="painel-faturamento-ano">R$ 0,00</span>
-            <div class="barra-progresso"><div class="barra-progresso-interna" id="painel-barra-mei"></div></div>
-            <span class="card-sub" id="painel-mei-texto">0% do limite de R$ 81.000,00</span>
-          </div>
-          <div class="card">
-            <span class="card-label">Faturamento atual no mês</span>
-            <span class="card-valor" id="painel-faturamento-mes">R$ 0,00</span>
-            <div class="barra-progresso"><div class="barra-progresso-interna" id="painel-barra-meta"></div></div>
-            <span class="card-sub" id="painel-meta-texto"></span>
-          </div>
-          <div class="card">
-            <span class="card-label">A receber</span>
-            <span class="card-valor" id="painel-a-receber">R$ 0,00</span>
-            <span class="card-sub" id="painel-atrasados-texto"></span>
-          </div>
-          <div class="card card-centro">
-            <span class="card-label">Clientes ativos</span>
-            <span class="card-valor card-valor-grande" id="painel-clientes-ativos">0</span>
-            <span class="card-sub">em atendimento</span>
-          </div>
-          <div class="card card-orcamentos">
-            <div class="card-orcamentos-topo"><span class="card-label" style="margin:0;">Orçamentos recentes/abertos</span><b class="badge-contagem" id="painel-orcamentos-abertos">0</b></div>
-            <table class="tabela tabela-mini">
-              <thead><tr><th>Cliente</th><th>Status</th><th>Projeto</th><th>Valor</th></tr></thead>
-              <tbody id="painel-orcamentos-recentes"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="painel-grafico-funil" style="margin-bottom:22px;">
-          <h3>Demandas <span class="card-sub" style="display:inline;">(Vespor, inclui Varejocar)</span></h3>
-          <div id="painel-demandas"></div>
-        </div>
-
-        </details>
-      </section>
-
-      <div id="hoje-estacionamento" style="display:none"><div id="hoje-modelo"><div id="bloco-prospeccao"></div><div id="foco-projeto"></div>
-
-        <div class="secao-dia">
-          <div class="cabecalho-secao">
-            <h3 class="titulo-pilula">Tarefas de hoje <b id="painel-tarefas-contagem">0</b></h3>
-            <div class="filtros-dia" id="painel-tarefas-filtros"></div>
-          </div>
-          <div class="linha-plano">
-            <input id="plano-texto" type="text" placeholder="Verbo + o quê (ex.: Criar arte da programação)  · Enter para adicionar">
-            <select id="plano-categoria" title="Tipo (obrigatório)"></select>
-            <select id="plano-prioridade" title="Prioridade"><option value="media">Normal</option><option value="alta">Alta</option><option value="urgente">🚨 Urgente</option></select>
-            <button class="botao pequeno" id="plano-add">+ Adicionar</button>
-          </div>
-          <details class="mais-opcoes"><summary>Mais opções (formatos, projeto, prazo, briefing…)</summary>
-            <div class="linha-plano">
-              <select id="plano-cliente" title="Cliente"></select>
-              <input id="plano-campanha" type="text" placeholder="Projeto / campanha (ex.: SIPAT 2026)" style="max-width:230px;min-width:160px">
-              <select id="plano-dia" title="Prazo"><option value="hoje">Prazo: hoje</option><option value="amanha">Prazo: amanhã</option><option value="ontem">Ontem (já feita)</option><option value="outra">Outra data…</option></select>
-              <input type="date" id="plano-data" style="display:none;min-width:130px">
-              <label class="card-sub" style="margin:0;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="plano-feita" style="min-width:0"> já feita</label>
-            </div>
-            <div class="linha-plano formatos-plano"><span class="card-sub">Formatos:</span>
-              <label><input type="checkbox" class="plano-formato" value="Impressão"> 🖨 Impressão</label>
-              <label><input type="checkbox" class="plano-formato" value="TV"> 📺 TV</label>
-              <label><input type="checkbox" class="plano-formato" value="Redes sociais"> 📱 Redes</label>
-              <label><input type="checkbox" class="plano-formato" value="Vídeo"> 🎬 Vídeo</label>
-            </div>
-            <textarea id="plano-detalhe" rows="3" placeholder="Briefing / detalhes do pedido (cole aqui o texto que o cliente enviou)" style="width:100%"></textarea>
-          </details>
-          <p class="card-sub" id="painel-plano-resumo"></p>
-          <div class="lista-tarefas" id="painel-tarefas-dia"></div>
-        </div>
-
-<div class="secao-dia">
-          <div class="cabecalho-secao">
-            <h3 class="titulo-pilula">Agenda da semana</h3>
-            <div class="legenda-agenda" id="agenda-resumo"></div>
-          </div>
-          <div class="agenda-semana" id="painel-agenda-semana"></div>
-        </div>
-      
-        </div></div>
-
-      <section id="pagina-calculadora" class="pagina"></section>
-      <section id="pagina-clientes" class="pagina"></section>
-      <section id="pagina-tarefas" class="pagina"></section>
-      <section id="pagina-diario" class="pagina"></section>
-      <section id="pagina-projetos" class="pagina"></section>
-      <section id="pagina-funil" class="pagina"></section>
-      <section id="pagina-orcamentos" class="pagina"></section>
-      <section id="pagina-pagamentos" class="pagina"></section>
-      <section id="pagina-despesas" class="pagina"></section>
-      <section id="pagina-cliente-detalhe" class="pagina"></section>
-      <section id="pagina-prospeccao" class="pagina"></section>
-      <section id="pagina-lembretes" class="pagina"></section>
-      <section id="pagina-configuracoes" class="pagina"></section>
-
+      <div id="pagina"></div>
     </main>
   </div>
 
   <script>
+    window.__scripts.forEach(function (a) { document.write('<script src="' + a + '?v=' + window.__v + '"><\/script>'); });
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(function () {});
-    (function () {
-      window.__scripts.forEach(function (a) { document.write('<script src="' + a + '?v=' + window.__v + '"><\/script>'); });
-    })();
   </script>
 </body>
 </html>
