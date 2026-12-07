@@ -6,7 +6,7 @@
  */
 const DIARIO = { semana: "" }; // segunda-feira da semana exibida
 const DIARIO_DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
-const DIARIO_CATEGORIAS = ["Arte", "Revisão", "Suporte", "Vídeo/Áudio"];
+const DIARIO_CATEGORIAS = ["Arte", "Revisão", "Suporte", "Vídeo/Áudio", "Post/Story", "Vaga", "Identidade/Logo", "Tratamento de foto", "Catálogo/Impresso", "Orçamento"];
 const DIARIO_SEMANA_REF = { segunda: "2026-11-16", numero: 34 }; // a planilha chama a semana de 16/11/2026 de nº 34
 
 function diarioDow(iso) { const [a, m, d] = iso.split("-").map(Number); return new Date(a, m - 1, d).getDay(); }

@@ -73,7 +73,7 @@ function _graficoAvaliacoes(serie, altura = 300) {
   return `<svg viewBox="0 0 ${L} ${A}" class="graf"><line x1="${mE}" x2="${L}" y1="${mT + areaA}" y2="${mT + areaA}" stroke="#cbd5e1"/>${barras}</svg>`;
 }
 
-const CORES_REL = { "Arte": "#7048e8", "Vídeo/Áudio": "#f76707", "Suporte": "#1c7ed6", "Revisão": "#2f9e44" };
+const CORES_REL = { "Arte": "#7048e8", "Vídeo/Áudio": "#f76707", "Suporte": "#1c7ed6", "Revisão": "#2f9e44", "Post/Story": "#fb923c", "Vaga": "#ca8a04", "Identidade/Logo": "#16a34a", "Tratamento de foto": "#0284c7", "Catálogo/Impresso": "#9333ea", "Orçamento": "#64748b" };
 Object.keys(CORES_REL).forEach((c) => { CATEGORIA_DEMANDA[c].corRel = CORES_REL[c]; });
 
 function htmlRelatorioCliente(cliente, tipo, chave) {

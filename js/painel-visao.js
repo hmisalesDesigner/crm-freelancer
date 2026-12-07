@@ -3,8 +3,8 @@
  * Blocos de abertura do Painel, no formato de dashboard: faixa de boas-vindas,
  * cartões de números, projetos com progresso e a grade da semana por tipo de atividade.
  */
-const COR_CATEGORIA_PAINEL = { "Arte": "var(--c-violeta)", "Vídeo/Áudio": "var(--c-ambar)", "Suporte": "var(--c-azul)", "Revisão": "var(--c-verde)" };
-const ICONE_CATEGORIA_PAINEL = { "Arte": "🎨", "Vídeo/Áudio": "🎬", "Suporte": "🛠️", "Revisão": "🔍" };
+const COR_CATEGORIA_PAINEL = { "Arte": "var(--c-violeta)", "Vídeo/Áudio": "var(--c-ambar)", "Suporte": "var(--c-azul)", "Revisão": "var(--c-verde)", "Post/Story": "#fb923c", "Vaga": "#facc15", "Identidade/Logo": "#4ade80", "Tratamento de foto": "#38bdf8", "Catálogo/Impresso": "#c084fc", "Orçamento": "#94a3b8" };
+const ICONE_CATEGORIA_PAINEL = { "Arte": "🎨", "Vídeo/Áudio": "🎬", "Suporte": "🛠️", "Revisão": "🔍", "Post/Story": "📱", "Vaga": "📣", "Identidade/Logo": "✒️", "Tratamento de foto": "🖼️", "Catálogo/Impresso": "📘", "Orçamento": "🧾" };
 
 /** Cabeçalho do Painel: saudação, título e três números grandes (hoje, atrasadas, a receber). */
 function renderizarHeroPainel() {
@@ -69,7 +69,7 @@ function renderizarGradeSemana() {
   const rotulos = ["S", "T", "Q", "Q", "S", "S", "D"];
   const hoje = hojeISO();
   const concluidas = (ESTADO.demandas || []).filter((d) => d.status === "concluida");
-  const linhas = Object.keys(CATEGORIA_DEMANDA).map((cat) => {
+  const linhas = Object.keys(CATEGORIA_DEMANDA).filter((cat) => ["Arte", "Suporte", "Vídeo/Áudio", "Revisão"].includes(cat) || concluidas.some((d) => d.categoria === cat)).map((cat) => {
     const bolas = dias.map((dia) => {
       const n = concluidas.filter((d) => d.data === dia && d.categoria === cat).length;
       const futuro = dia > hoje;

@@ -9,6 +9,12 @@ const CATEGORIA_DEMANDA = {
   "Suporte": { classe: "cat-suporte", cor: "#60a5fa" },
   "Vídeo/Áudio": { classe: "cat-video", cor: "#2dd4bf" },
   "Revisão": { classe: "cat-revisao", cor: "#f472b6" },
+  "Post/Story": { classe: "cat-post", cor: "#fb923c" },
+  "Vaga": { classe: "cat-vaga", cor: "#facc15" },
+  "Identidade/Logo": { classe: "cat-identidade", cor: "#4ade80" },
+  "Tratamento de foto": { classe: "cat-foto", cor: "#38bdf8" },
+  "Catálogo/Impresso": { classe: "cat-impresso", cor: "#c084fc" },
+  "Orçamento": { classe: "cat-orcamento", cor: "#94a3b8" },
 };
 
 /** Marca a demanda como concluída hoje, guardando o dia em que ela estava planejada (agenda semanal). */
