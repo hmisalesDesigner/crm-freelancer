@@ -1238,10 +1238,11 @@ body { font-size: 13px; line-height: 1.45; }
 .form-grid { gap: 10px; }
 
 /* painel: saudação simples e números sem ícone */
-.hero { background: none; color: var(--cor-texto); padding: 2px 0 14px; margin-bottom: 4px; border-radius: 0; }
-.hero-texto h2 { font-size: 18px; font-weight: 600; margin: 0 0 2px; }
-.hero-texto small { opacity: 1; color: var(--cor-texto-suave); font-size: 12px; }
-.hero-texto p, .hero-frase { display: none; }
+.hero { padding: 14px 18px; margin-bottom: 12px; border-radius: 8px; }
+.hero-texto h2 { font-size: 18px; font-weight: 600; margin: 2px 0 3px; }
+.hero-texto small { font-size: 11.5px; }
+.hero-texto p { font-size: 12px; }
+.hero-frase { font-size: 12.5px; padding-right: 10px; }
 .faixa-hoje { gap: 10px; margin-bottom: 14px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .fh-item.stat { padding: 10px 12px; border-radius: 8px; }
 .fh-item.stat .icone-tile { display: none; }
