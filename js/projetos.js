@@ -77,9 +77,10 @@ function htmlProjetosCliente(cliente) {
       <summary><span class="pp-icone">📁</span><b>${escaparHtml(pj.nome)}</b><small>${prontos}/${total} ${rotuloItens(pj, total)} prontos · ${pct}%</small>${emFoco ? `<span class="chip-mini">🎯 em foco</span>` : ""}</summary>
       <div class="pp-corpo">
         <div class="barra-progresso"><div class="barra-progresso-interna" style="width:${pct}%"></div></div>
-        ${pj.modulos.map((m) => {
+        ${pj.modulos.map((m, i) => {
           const idx = proximaEtapa(pj, m);
-          return `<div class="pp-item"><div class="pp-item-topo"><b>${escaparHtml(m.nome)}</b>${idx >= 0 ? `<button class="botao pequeno" data-pp-concluir="${pj.id}|${m.id}|${idx}">✔ ${escaparHtml(etapasDe(pj)[idx].replace(/ \(.*/, ""))}</button>` : `<span class="selo aceito">Completo</span>`}
+          const cabBloco = m.bloco && m.bloco !== (pj.modulos[i - 1] || {}).bloco ? `<h4 class="pp-bloco">Bloco ${escaparHtml(m.bloco)}${m.prazo ? ` <small>prazo ${formatarDataBR(m.prazo)}</small>` : ""}</h4>` : "";
+          return `${cabBloco}<div class="pp-item"><div class="pp-item-topo"><b>${escaparHtml(m.nome)}</b>${idx >= 0 ? `<button class="botao pequeno" data-pp-concluir="${pj.id}|${m.id}|${idx}">✔ ${escaparHtml(etapasDe(pj)[idx].replace(/ \(.*/, ""))}</button>` : `<span class="selo aceito">Completo</span>`}
             <button class="botao perigo pequeno" data-pp-del-item="${pj.id}|${m.id}" title="Remover">✕</button></div>
             <div class="passos">${htmlPassos(pj, m)}</div></div>`;
         }).join("") || `<p class="card-sub">Nenhum ${rotuloItem(pj).toLowerCase()} ainda.</p>`}
