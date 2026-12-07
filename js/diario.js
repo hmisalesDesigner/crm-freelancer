@@ -13,12 +13,17 @@ function diarioDow(iso) { const [a, m, d] = iso.split("-").map(Number); return n
 function diarioNumeroSemana(segunda) { return DIARIO_SEMANA_REF.numero + Math.round(diasEntre(DIARIO_SEMANA_REF.segunda, segunda) / 7); }
 function diarioDaVespor(d) { return /vespor|varejocar/i.test(d.cliente || ""); }
 
+/** Ids dos registros "pai" dos módulos/itens de projeto. */
+function diarioItensProjeto() { return new Set((ESTADO.projetosVideo || []).flatMap((pj) => pj.modulos.map((m) => m.id))); }
+
 /** Atividades concluídas de um dia (só da Vespor, que é o que vai para a planilha). */
 function diarioAtividades(iso) {
-  return (ESTADO.demandas || []).filter((d) => d.status === "concluida" && d.data === iso && !d.paiId && diarioDaVespor(d));
+  const itens = diarioItensProjeto(); // o registro "pai" de cada módulo não é uma atividade do dia (as etapas é que são)
+  return (ESTADO.demandas || []).filter((d) => d.status === "concluida" && d.data === iso && !d.paiId && !itens.has(d.id) && diarioDaVespor(d));
 }
 function diarioPlanejadas(iso) {
-  return (ESTADO.demandas || []).filter((d) => d.status !== "concluida" && d.data === iso && !d.paiId && diarioDaVespor(d)).length;
+  const itens = diarioItensProjeto();
+  return (ESTADO.demandas || []).filter((d) => d.status !== "concluida" && d.data === iso && !d.paiId && !itens.has(d.id) && diarioDaVespor(d)).length;
 }
 
 /** Texto para colar na planilha: uma linha por atividade, "atividade [TAB] categoria". */
