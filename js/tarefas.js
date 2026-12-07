@@ -37,13 +37,14 @@ function tfProximoDiaMes(dia, apartirDe, incluiApartirDe) {
 /* ---------- recorrência ---------- */
 function tfRotuloRec(r) {
   if (!r) return "";
-  if (r.tipo === "diaria") return r.intervalo > 1 ? `A cada ${r.intervalo} dias` : "Todo dia";
+  if (r.tipo === "diaria") return r.uteis ? "Todo dia útil" : r.intervalo > 1 ? `A cada ${r.intervalo} dias` : "Todo dia";
   if (r.tipo === "semanal") return `Toda ${TF_NOMES_DIA[r.dow]}`;
   return `Todo dia ${r.diaMes}`;
 }
 function tfRecPadrao(tipo, dataISO) {
   const base = dataISO || hojeISO();
   if (tipo === "diaria") return { tipo, intervalo: 1 };
+  if (tipo === "uteis") return { tipo: "diaria", intervalo: 1, uteis: true };
   if (tipo === "semanal") return { tipo, intervalo: 1, dow: tfDow(base) };
   if (tipo === "mensal") return { tipo, intervalo: 1, diaMes: Number(base.slice(8, 10)) };
   return null;
@@ -51,7 +52,7 @@ function tfRecPadrao(tipo, dataISO) {
 /** Primeira data de uma recorrência recém-criada (hoje, se bater; senão a próxima ocorrência). */
 function tfPrimeiraData(r) {
   const hoje = hojeISO();
-  if (r.tipo === "diaria") return hoje;
+  if (r.tipo === "diaria") { let d = hoje; while (r.uteis && [0, 6].includes(tfDow(d))) d = somarDiasISO(d, 1); return d; }
   if (r.tipo === "semanal") return tfDow(hoje) === r.dow ? hoje : tfProximoDow(r.dow, hoje);
   return tfProximoDiaMes(r.diaMes, hoje, true);
 }
@@ -61,7 +62,7 @@ function tfProximaData(d) {
   const base = d.data && d.data > hoje ? d.data : hoje;
   if (r.tipo === "diaria") {
     let n = somarDiasISO(d.data || hoje, r.intervalo || 1);
-    while (n <= hoje) n = somarDiasISO(n, r.intervalo || 1);
+    while (n <= hoje || (r.uteis && [0, 6].includes(tfDow(n)))) n = somarDiasISO(n, r.intervalo || 1);
     return n;
   }
   if (r.tipo === "semanal") return tfProximoDow(r.dow, base);
@@ -78,18 +79,20 @@ function tfAcharProjeto(token) {
 
 function tfAnalisar(entrada) {
   let s = " " + String(entrada || "") + " ";
-  const r = { titulo: "", data: "", prioridade: "", projeto: "", etiquetas: [], rec: null, fichas: [] };
+  const r = { titulo: "", data: "", prioridade: "", projeto: "", etiquetas: [], rec: null, fichas: [], aguardando: "" };
   const tira = (re, fn) => { const m = s.match(re); if (!m) return false; s = s.replace(re, " "); fn(m); return true; };
   const hoje = hojeISO();
 
   tira(new RegExp(TF_LETRA + "#([\\p{L}\\d_-]+)", "iu"), (m) => { r.projeto = tfAcharProjeto(m[1]); r.fichas.push("# " + r.projeto); });
   const reEt = new RegExp(TF_LETRA + "@([\\p{L}\\d_-]+)", "giu");
   s = s.replace(reEt, (_, nome) => { const e = tfSemAcento(nome); if (!r.etiquetas.includes(e)) { r.etiquetas.push(e); r.fichas.push("@ " + e); } return " "; });
+  tira(new RegExp(TF_LETRA + "aguardando:([\\p{L}\\d_-]+)", "iu"), (m) => { r.aguardando = m[1].replace(/_/g, " "); r.fichas.push("⏳ " + r.aguardando); });
   tira(tfRe("p([1-4])"), (m) => { r.prioridade = TF_PRIO_POR_N[m[1]]; r.fichas.push("P" + m[1]); });
 
   // recorrência (antes da data, porque "todo dia 5" e "toda segunda" também têm data dentro)
   const dias = "(domingo|segunda|ter[cç]a|quarta|quinta|sexta|s[áa]bado)(?:-feira)?";
   const defineRec = (rec) => { r.rec = rec; r.fichas.push("🔁 " + tfRotuloRec(rec)); };
+  tira(tfRe("(?:todos os |todo )?dias?\\s+[úu]t(?:eis|il)|de segunda a sexta|seg(?:unda)? a sex(?:ta)?"), () => defineRec({ tipo: "diaria", intervalo: 1, uteis: true })) ||
   tira(tfRe("(?:todo|todos os|a cada)\\s+dias?\\s+(\\d{1,2})"), (m) => defineRec({ tipo: "mensal", intervalo: 1, diaMes: Math.min(31, Number(m[1])) })) ||
   tira(tfRe("a cada\\s+(\\d+)\\s+dias"), (m) => defineRec({ tipo: "diaria", intervalo: Math.max(1, Number(m[1])) })) ||
   tira(tfRe("todos os dias|todo dia|diariamente"), () => defineRec({ tipo: "diaria", intervalo: 1 })) ||
@@ -139,6 +142,8 @@ function tfRaiz(lista) { return lista.filter((d) => !d.paiId); }
 
 function tfPertence(d, vista) {
   const hoje = hojeISO();
+  if (vista === "aguardando") return d.status === "aguardando";
+  if (d.status === "aguardando" && ["entrada", "hoje", "breve"].includes(vista)) return false; // esperando os outros: sai do plano do dia
   if (vista === "entrada") return !tfProjetoNome(d);
   if (vista === "hoje") return !!d.data && d.data <= hoje;
   if (vista === "breve") return !!d.data && d.data > hoje;
@@ -184,6 +189,8 @@ function tfMutar(texto, fn) { // aplica a mudança guardando um retrato para o "
   tfRender();
 }
 function tfConcluir(id) {
+  const rotina = (ESTADO.demandas || []).find((x) => x.id === id);
+  if (rotina && rotina.registraAvaliacoes && rotina.status !== "concluida" && typeof rotinaPerguntarAvaliacoes === "function") { rotinaPerguntarAvaliacoes(id); return; }
   tfMutar("Tarefa concluída", (e) => {
     const d = e.demandas.find((x) => x.id === id); if (!d) return;
     if (d.recorrencia) {
@@ -196,6 +203,18 @@ function tfConcluir(id) {
     }
   });
 }
+function tfAguardar(id) {
+  const d = (ESTADO.demandas || []).find((x) => x.id === id); if (!d) return;
+  let ultimo = ""; try { ultimo = localStorage.getItem("crm_ultimo_aguardando") || ""; } catch (e) { /* sem storage */ }
+  const de = prompt("Aguardando retorno de quem? (ex.: RH da empresa)", d.aguardandoDe || ultimo);
+  if (de === null) return;
+  try { localStorage.setItem("crm_ultimo_aguardando", de.trim()); } catch (e) { /* sem storage */ }
+  tfMutar("Marcada como aguardando retorno", (e) => { const x = e.demandas.find((y) => y.id === id); if (x) mudarStatusDemanda(x, "aguardando", de.trim()); });
+}
+function tfRetornou(id) { tfMutar("Voltou para A fazer", (e) => { const x = e.demandas.find((y) => y.id === id); if (x) { mudarStatusDemanda(x, "fazer"); if (!x.data || x.data > hojeISO()) { x.data = hojeISO(); x.planejadaPara = x.data; } } }); }
+/** Abre a tela de Tarefas direto numa vista (ex.: "aguardando"). */
+function abrirTarefasVista(v) { TF.vista = v; try { localStorage.setItem("crm_tarefas_vista", v); } catch (e) { /* sem storage */ } irParaPagina("tarefas"); }
+
 function tfReabrir(id) { tfMutar("Tarefa reaberta", (e) => { const d = e.demandas.find((x) => x.id === id); if (d) d.status = "fazer"; }); }
 function tfAdiar(id, dias) { tfMutar("Tarefa adiada", (e) => { const d = e.demandas.find((x) => x.id === id); if (d) { d.data = somarDiasISO(d.data && d.data > hojeISO() ? d.data : hojeISO(), dias); d.planejadaPara = d.data; } }); }
 function tfExcluir(id) {
@@ -206,7 +225,7 @@ function tfCriar(texto) {
   const p = tfAnalisar(texto);
   if (!p.titulo) return false;
   const v = TF.vista;
-  if (!p.data && !p.rec) { if (v === "hoje") p.data = hojeISO(); else if (v === "breve") p.data = somarDiasISO(hojeISO(), 1); }
+  if (!p.data && !p.rec && !p.aguardando) { if (v === "hoje") p.data = hojeISO(); else if (v === "breve") p.data = somarDiasISO(hojeISO(), 1); }
   if (!p.projeto && v.startsWith("p:")) p.projeto = v.slice(2);
   if (v.startsWith("e:") && !p.etiquetas.includes(v.slice(2))) p.etiquetas.push(v.slice(2));
   const campo = document.getElementById("tf-novo"); if (campo) campo.value = ""; // limpa antes de redesenhar, senão o texto antigo volta
@@ -214,6 +233,8 @@ function tfCriar(texto) {
     const cli = (e.clientes || []).find((c) => c.nome === p.projeto);
     e.demandas.push({ id: gerarId(), cliente: p.projeto || "", clienteId: cli ? cli.id : undefined, titulo: p.titulo, data: p.data || "", planejadaPara: p.data || "",
       status: "fazer", prioridade: p.prioridade || undefined, etiquetas: p.etiquetas.length ? p.etiquetas : undefined, recorrencia: p.rec || undefined, criadaEm: hojeISO() });
+    const nova = e.demandas[e.demandas.length - 1];
+    if (p.aguardando || v === "aguardando") mudarStatusDemanda(nova, "aguardando", p.aguardando || "");
   });
   return true;
 }
@@ -222,6 +243,7 @@ function tfCriar(texto) {
 function tfChipsTarefa(d, ehFilha) {
   const chips = [];
   if (d.data) { const r = tfRotuloData(d.data); chips.push(`<span class="tf-data ${r.cls}">📅 ${r.txt}</span>`); }
+  if (d.status === "aguardando") { const n = diasAguardando(d); chips.push(`<span class="tf-aguard${precisaCobrar(d) ? " cobrar" : ""}" title="${d.cobrarEm ? "Cobrar em " + formatarDataBR(d.cobrarEm) : "Esperando retorno"}">⏳ ${escaparHtml(d.aguardandoDe || "retorno")} · ${n ? n + "d" : "hoje"}</span>`); }
   if (d.recorrencia) chips.push(`<span class="tf-rec" title="${escaparHtml(tfRotuloRec(d.recorrencia))}">🔁</span>`);
   const filhas = ehFilha ? [] : tfFilhas(d);
   if (filhas.length) chips.push(`<span class="tf-sub">☰ ${filhas.filter((f) => f.status === "concluida").length}/${filhas.length}</span>`);
@@ -244,6 +266,7 @@ function tfLinha(d, ehFilha) {
       </div>
       <span class="tf-acoes">
         <button data-tf-abrir="${d.id}" title="Editar" aria-label="Editar">✏️</button>
+        ${feita ? "" : d.status === "aguardando" ? `<button data-tf-retornou="${d.id}" title="Retornou: volta para A fazer" aria-label="Retornou">↩️</button>` : `<button data-tf-aguardar="${d.id}" title="Aguardando retorno de alguém" aria-label="Aguardando retorno">⏳</button>`}
         ${feita ? "" : `<button data-tf-adiar="${d.id}" title="Adiar para amanhã" aria-label="Adiar">📅</button>`}
         <button data-tf-excluir="${d.id}" title="Excluir" aria-label="Excluir">🗑</button>
       </span>
@@ -258,11 +281,12 @@ function tfGrupo(titulo, lista, extra) {
 
 function tfContagens() {
   const raiz = tfRaiz(tfAbertas());
-  const c = { entrada: 0, hoje: 0, breve: 0, projetos: {}, etiquetas: {} };
+  const c = { entrada: 0, hoje: 0, breve: 0, aguardando: 0, projetos: {}, etiquetas: {} };
   raiz.forEach((d) => {
     if (tfPertence(d, "entrada")) c.entrada++;
     if (tfPertence(d, "hoje")) c.hoje++;
     if (tfPertence(d, "breve")) c.breve++;
+    if (d.status === "aguardando") c.aguardando++;
     const p = tfProjetoNome(d); if (p) c.projetos[p] = (c.projetos[p] || 0) + 1;
     (d.etiquetas || []).forEach((e) => { c.etiquetas[e] = (c.etiquetas[e] || 0) + 1; });
   });
@@ -286,12 +310,18 @@ function tfCorpoLista() {
 
   const lista = tfRaiz(tfAbertas()).filter((d) => tfPertence(d, v) && casaBusca(d));
   if (!lista.length) {
-    const msg = { hoje: "Nada para hoje. 🎉", breve: "Nada planejado para os próximos dias.", entrada: "Caixa de entrada vazia." }[v] || "Nenhuma tarefa aqui.";
+    const msg = { hoje: "Nada para hoje. 🎉", breve: "Nada planejado para os próximos dias.", entrada: "Caixa de entrada vazia.", aguardando: "Nada esperando retorno. Use o ⏳ numa tarefa quando enviar algo para aprovação." }[v] || "Nenhuma tarefa aqui.";
     return `<p class="tf-vazio">${msg}</p>`;
   }
   if (v === "hoje") {
     const atrasadas = lista.filter((d) => d.data < hoje).sort((a, b) => a.data.localeCompare(b.data));
     return tfGrupo("Atrasadas", atrasadas, `<button class="tf-link" id="tf-reagendar">Reagendar tudo para hoje</button>`) + tfGrupo(tfTituloDia(hoje), lista.filter((d) => d.data === hoje));
+  }
+  if (v === "aguardando") { // agrupa por quem deve responder; o mais antigo primeiro
+    const porQuem = {};
+    lista.forEach((d) => { const q = d.aguardandoDe || "Sem nome"; (porQuem[q] = porQuem[q] || []).push(d); });
+    return Object.keys(porQuem).sort((a, b) => Math.max(...porQuem[b].map(diasAguardando)) - Math.max(...porQuem[a].map(diasAguardando)))
+      .map((q) => tfGrupo("Aguardando · " + escaparHtml(q), porQuem[q].sort((a, b) => diasAguardando(b) - diasAguardando(a)))).join("");
   }
   if (v === "breve") {
     const dias = [...new Set(lista.map((d) => d.data))].sort();
@@ -306,7 +336,7 @@ function tfCorpoLista() {
 
 function tfTituloVista() {
   const v = TF.vista;
-  return { entrada: "Caixa de entrada", hoje: "Hoje", breve: "Em breve", concluidas: "Concluídas" }[v] || (v.startsWith("p:") ? "# " + v.slice(2) : "@ " + v.slice(2));
+  return { entrada: "Caixa de entrada", hoje: "Hoje", breve: "Em breve", aguardando: "Aguardando retorno", concluidas: "Concluídas" }[v] || (v.startsWith("p:") ? "# " + v.slice(2) : "@ " + v.slice(2));
 }
 
 function renderizarPaginaTarefas() {
@@ -320,7 +350,7 @@ function tfRender() {
   const alvo = document.getElementById("pagina-tarefas");
   if (!alvo || !alvo.dataset.pronto) return;
   const c = tfContagens();
-  const vistas = [["entrada", "📥", "Caixa de entrada", c.entrada], ["hoje", "📅", "Hoje", c.hoje], ["breve", "🗓", "Em breve", c.breve], ["concluidas", "✅", "Concluídas", 0]];
+  const vistas = [["entrada", "📥", "Caixa de entrada", c.entrada], ["hoje", "📅", "Hoje", c.hoje], ["breve", "🗓", "Em breve", c.breve], ["aguardando", "⏳", "Aguardando retorno", c.aguardando], ["concluidas", "✅", "Concluídas", 0]];
   const item = (v, ic, rot, n) => `<button class="tf-vista${TF.vista === v ? " ativa" : ""}" data-tf-vista="${escaparHtml(v)}"><span>${ic}</span><em>${escaparHtml(rot)}</em>${n ? `<b>${n}</b>` : ""}</button>`;
   const projetos = tfNomesProjetos();
   const etiquetas = Object.keys(c.etiquetas).sort();
@@ -340,6 +370,7 @@ function tfRender() {
       <h2>${escaparHtml(tfTituloVista())}</h2>
       <input id="tf-busca" type="search" placeholder="Buscar tarefas…" value="${escaparHtml(TF.busca)}">
     </header>
+    ${TF.vista === "hoje" && typeof htmlBlocoProspeccao === "function" ? htmlBlocoProspeccao() : ""}
     ${TF.vista === "concluidas" ? "" : `<div class="tf-add">
       <span class="tf-mais">+</span>
       <input id="tf-novo" type="text" autocomplete="off" placeholder="${escaparHtml(dica)}" value="${escaparHtml(valorAdd)}">
@@ -355,7 +386,7 @@ function tfPrevia() {
   const alvo = document.getElementById("tf-previa"), inp = document.getElementById("tf-novo");
   if (!alvo || !inp) return;
   const p = tfAnalisar(inp.value);
-  alvo.innerHTML = inp.value.trim() && p.fichas.length ? p.fichas.map((f) => `<span class="tf-ficha">${escaparHtml(f)}</span>`).join("") : (inp.value.trim() ? "" : `<small>Dica: <b>amanhã</b>, <b>sexta</b>, <b>12/12</b>, <b>todo dia</b>, <b>toda segunda</b>, <b>p1</b>–<b>p3</b>, <b>#cliente</b>, <b>@etiqueta</b></small>`);
+  alvo.innerHTML = inp.value.trim() && p.fichas.length ? p.fichas.map((f) => `<span class="tf-ficha">${escaparHtml(f)}</span>`).join("") : (inp.value.trim() ? "" : `<small>Dica: <b>amanhã</b>, <b>sexta</b>, <b>12/12</b>, <b>todo dia</b>, <b>toda segunda</b>, <b>p1</b>–<b>p3</b>, <b>#cliente</b>, <b>@etiqueta</b>, <b>todo dia útil</b>, <b>aguardando:RH</b></small>`);
 }
 
 /* ---------- janela de edição ---------- */
@@ -364,7 +395,7 @@ function tfAbrirEdicao(id) {
   TF.aberta = id;
   const proj = tfProjetoNome(d), nomes = tfNomesProjetos();
   if (proj && !nomes.includes(proj)) nomes.push(proj);
-  const rec = d.recorrencia ? d.recorrencia.tipo : "";
+  const rec = d.recorrencia ? (d.recorrencia.uteis ? "uteis" : d.recorrencia.tipo) : "";
   const filhas = tfFilhas(d);
   const sobre = document.createElement("div");
   sobre.className = "modal-sobreposicao"; sobre.id = "tf-modal";
@@ -375,7 +406,12 @@ function tfAbrirEdicao(id) {
       <label>Prazo<input type="date" id="tfm-data" value="${escaparHtml(d.data || "")}"></label>
       <label>Prioridade<select id="tfm-prio">${[["alta", "P1 · Alta"], ["media", "P2 · Média"], ["baixa", "P3 · Baixa"], ["", "P4 · Nenhuma"]].map(([v, r]) => `<option value="${v}"${(d.prioridade || "") === v ? " selected" : ""}>${r}</option>`).join("")}</select></label>
       <label>Projeto<select id="tfm-proj"><option value="">Caixa de entrada</option>${nomes.map((n) => `<option${n === proj ? " selected" : ""}>${escaparHtml(n)}</option>`).join("")}</select></label>
-      <label>Repetir<select id="tfm-rec">${[["", "Não repete"], ["diaria", "Todo dia"], ["semanal", "Toda semana"], ["mensal", "Todo mês"]].map(([v, r]) => `<option value="${v}"${rec === v ? " selected" : ""}>${v === rec && d.recorrencia ? escaparHtml(tfRotuloRec(d.recorrencia)) : r}</option>`).join("")}</select></label>
+      <label>Repetir<select id="tfm-rec">${[["", "Não repete"], ["diaria", "Todo dia"], ["uteis", "Todo dia útil"], ["semanal", "Toda semana"], ["mensal", "Todo mês"]].map(([v, r]) => `<option value="${v}"${rec === v ? " selected" : ""}>${v === rec && d.recorrencia ? escaparHtml(tfRotuloRec(d.recorrencia)) : r}</option>`).join("")}</select></label>
+    </div>
+    <div class="tf-m-grade tres">
+      <label>Situação<select id="tfm-status">${[["fazer", "A fazer"], ["andamento", "Em andamento"], ["aguardando", "Aguardando retorno"]].map(([v, r]) => `<option value="${v}"${d.status === v || (v === "fazer" && d.status === "responder") ? " selected" : ""}>${r}</option>`).join("")}</select></label>
+      <label>Aguardando de<input id="tfm-de" value="${escaparHtml(d.aguardandoDe || "")}" placeholder="Ex.: RH da empresa"></label>
+      <label>Cobrar em<input type="date" id="tfm-cobrar" value="${escaparHtml(d.cobrarEm || "")}"></label>
     </div>
     <div class="tf-m-atalhos"><button type="button" data-tfm-dia="0">Hoje</button><button type="button" data-tfm-dia="1">Amanhã</button><button type="button" data-tfm-dia="7">Daqui 1 semana</button><button type="button" data-tfm-dia="">Sem data</button></div>
     <label class="tf-m-etq">Etiquetas (separadas por espaço)<input id="tfm-etq" value="${escaparHtml((d.etiquetas || []).join(" "))}" placeholder="arte video urgente"></label>
@@ -411,8 +447,12 @@ function tfAbrirEdicao(id) {
       x.data = data; x.planejadaPara = data; x.prioridade = document.getElementById("tfm-prio").value || undefined;
       x.cliente = nomeProj; x.clienteId = cli ? cli.id : undefined;
       x.etiquetas = etqs.length ? [...new Set(etqs)] : undefined;
+      const novoStatus = document.getElementById("tfm-status").value;
+      if (novoStatus === "aguardando") mudarStatusDemanda(x, "aguardando", document.getElementById("tfm-de").value.trim(), document.getElementById("tfm-cobrar").value);
+      else if (novoStatus !== x.status && !(novoStatus === "fazer" && x.status === "responder")) mudarStatusDemanda(x, novoStatus);
+      const atualRec = x.recorrencia ? (x.recorrencia.uteis ? "uteis" : x.recorrencia.tipo) : "";
       if (!tipoRec) x.recorrencia = undefined;
-      else if (!x.recorrencia || x.recorrencia.tipo !== tipoRec) { x.recorrencia = tfRecPadrao(tipoRec, data); if (!data) { x.data = tfPrimeiraData(x.recorrencia); x.planejadaPara = x.data; } }
+      else if (atualRec !== tipoRec) { x.recorrencia = tfRecPadrao(tipoRec, data); if (!data) { x.data = tfPrimeiraData(x.recorrencia); x.planejadaPara = x.data; } }
     });
     return true;
   };
@@ -444,6 +484,8 @@ function tfLigarEventos(alvo) {
     if ((b = q("[data-tf-vista]"))) { TF.vista = b.dataset.tfVista; TF.limiteConcluidas = 60; try { localStorage.setItem("crm_tarefas_vista", TF.vista); } catch (e) { /* sem storage */ } tfRender(); }
     else if ((b = q("[data-tf-check]"))) { const d = ESTADO.demandas.find((x) => x.id === b.dataset.tfCheck); if (d) { if (d.status === "concluida") tfReabrir(d.id); else tfConcluir(d.id); } }
     else if ((b = q("[data-tf-adiar]"))) tfAdiar(b.dataset.tfAdiar, 1);
+    else if ((b = q("[data-tf-aguardar]"))) tfAguardar(b.dataset.tfAguardar);
+    else if ((b = q("[data-tf-retornou]"))) tfRetornou(b.dataset.tfRetornou);
     else if ((b = q("[data-tf-excluir]"))) { const d = ESTADO.demandas.find((x) => x.id === b.dataset.tfExcluir); if (d && (!tfFilhas(d).length || confirm("Esta tarefa tem subtarefas. Excluir tudo?"))) tfExcluir(d.id); }
     else if ((b = q("[data-tf-abrir]"))) tfAbrirEdicao(b.dataset.tfAbrir);
     else if (q("#tf-add-btn")) { const i = document.getElementById("tf-novo"); if (tfCriar(i.value)) document.getElementById("tf-novo").focus(); }

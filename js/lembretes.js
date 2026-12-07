@@ -94,6 +94,14 @@ function itensLembretesServicos() {
     itens.push(itemAlerta("alerta", "✉️ Demandas para responder", `${responder.length} aguardando resposta: ${escaparHtml(responder.slice(0, 2).map((d) => d.titulo).join("; "))}${responder.length > 2 ? "…" : ""}`,
       `<button class="botao secundario pequeno" data-ir="painel">Ver</button>`));
   }
+  const aguardando = demandas.filter((d) => d.status === "aguardando").sort((a, b) => diasAguardando(b) - diasAguardando(a));
+  if (aguardando.length) {
+    const cobrar = aguardando.filter(precisaCobrar);
+    const resumoAg = aguardando.slice(0, 2).map((d) => `${d.titulo.slice(0, 50)}${d.aguardandoDe ? " (" + d.aguardandoDe + ", " + diasAguardando(d) + "d)" : ""}`).join("; ");
+    itens.push(itemAlerta(cobrar.length ? "alerta" : "", `⏳ Aguardando retorno (${aguardando.length})`,
+      `${cobrar.length ? cobrar.length + " para cobrar hoje · " : ""}${escaparHtml(resumoAg)}${aguardando.length > 2 ? "…" : ""}`,
+      `<button class="botao secundario pequeno" data-tf-ir="aguardando">Ver</button>`));
+  }
   const atrasadas = demandas.filter((d) => ["fazer", "andamento"].includes(d.status) && d.data && d.data < hoje);
   if (atrasadas.length) {
     itens.push(itemAlerta("perigo", "⏰ Demandas atrasadas", `${atrasadas.length} planejada(s) para dias anteriores e ainda em aberto`,
@@ -131,6 +139,7 @@ function ligarLembretes(alvo) {
     renderizarLembretes();
   }));
   alvo.querySelectorAll("[data-ir]").forEach((b) => b.addEventListener("click", () => irParaPagina(b.dataset.ir)));
+  alvo.querySelectorAll("[data-tf-ir]").forEach((b) => b.addEventListener("click", () => abrirTarefasVista(b.dataset.tfIr)));
   alvo.querySelectorAll("[data-abrir-cliente-tarefa]").forEach((b) => b.addEventListener("click", () => abrirPainelCliente(b.dataset.abrirClienteTarefa)));
 }
 

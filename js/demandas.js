@@ -3,7 +3,7 @@
  * Demandas do cliente Vespor (inclui Varejocar) no painel inicial:
  * A fazer -> Em andamento -> Concluída. O histórico da planilha entra como "Concluída".
  */
-const STATUS_DEMANDA = { fazer: "A fazer", responder: "Para responder", andamento: "Em andamento", concluida: "Concluída" };
+const STATUS_DEMANDA = { fazer: "A fazer", responder: "Para responder", andamento: "Em andamento", aguardando: "Aguardando retorno", concluida: "Concluída" };
 const CATEGORIA_DEMANDA = {
   "Arte": { classe: "cat-arte", cor: "#a78bfa" },
   "Suporte": { classe: "cat-suporte", cor: "#60a5fa" },
@@ -16,6 +16,28 @@ function concluirDemanda(d) {
   d.planejadaPara = d.planejadaPara || d.data || hojeISO();
   d.status = "concluida";
   d.data = hojeISO();
+  delete d.aguardandoDesde; delete d.cobrarEm;
+}
+
+/** Troca o status de uma demanda. "Aguardando retorno" guarda desde quando (para contar os dias) e de quem. */
+function mudarStatusDemanda(d, novo, de, cobrarEm) {
+  if (novo === "concluida") { concluirDemanda(d); return; }
+  if (novo === "aguardando") {
+    if (d.status !== "aguardando" || !d.aguardandoDesde) d.aguardandoDesde = hojeISO();
+    if (de !== undefined) d.aguardandoDe = de;
+    if (cobrarEm !== undefined) { if (cobrarEm) d.cobrarEm = cobrarEm; else delete d.cobrarEm; }
+  } else { delete d.aguardandoDesde; delete d.cobrarEm; delete d.aguardandoDe; }
+  d.status = novo;
+}
+
+/** Dias esperando retorno (0 = começou hoje). */
+function diasAguardando(d) { return d.aguardandoDesde ? Math.max(0, diasEntre(d.aguardandoDesde, hojeISO())) : 0; }
+/** Está na hora de cobrar? (data de cobrança chegou, ou 2+ dias esperando sem data definida) */
+function precisaCobrar(d) { return d.status === "aguardando" && (d.cobrarEm ? d.cobrarEm <= hojeISO() : diasAguardando(d) >= 2); }
+function rotuloStatusDemanda(d) {
+  if (d.status !== "aguardando") return STATUS_DEMANDA[d.status] || d.status;
+  const n = diasAguardando(d);
+  return "Aguardando " + (d.aguardandoDe || "retorno") + (n ? ` · ${n}d` : "");
 }
 
 /** Segunda-feira da semana de uma data (AAAA-MM-DD), sem depender de fuso. */
@@ -40,6 +62,7 @@ function renderizarDemandasPainel() {
   const fazer = lista.filter((d) => d.status === "fazer").length;
   const andamento = lista.filter((d) => d.status === "andamento").length;
   const responder = lista.filter((d) => d.status === "responder").length;
+  const aguardando = lista.filter((d) => d.status === "aguardando").length;
   const concluidas = lista.filter((d) => d.status === "concluida");
   const limite = somarDiasISO(hojeISO(), -7);
   const hojeN = concluidas.filter((d) => d.data === hojeISO()).length;
@@ -59,10 +82,11 @@ function renderizarDemandasPainel() {
 
   const linha = (d) => `
     <li class="demanda-item">
-      <span class="selo ${d.status === "andamento" ? "enviado" : d.status === "responder" ? "morno" : "pendente"}">${STATUS_DEMANDA[d.status]}</span>
+      <span class="selo ${d.status === "andamento" ? "enviado" : d.status === "responder" ? "morno" : d.status === "aguardando" ? "aguardando" : "pendente"}">${escaparHtml(rotuloStatusDemanda(d))}</span>
       <span class="demanda-titulo">${escaparHtml(d.titulo)}</span>${seloCategoria(d.categoria)}
       <span class="demanda-acoes">
         ${d.status === "fazer" || d.status === "responder" ? `<button class="botao secundario pequeno" data-dem="andamento" data-id="${d.id}">Iniciar</button>` : ""}
+        ${d.status === "aguardando" ? `<button class="botao secundario pequeno" data-dem="fazer" data-id="${d.id}" title="A pessoa respondeu: volta para A fazer">Retornou</button>` : ""}
         <button class="botao sucesso pequeno" data-dem="concluida" data-id="${d.id}">Concluir</button>
         <button class="botao perigo pequeno" data-dem="excluir" data-id="${d.id}" title="Excluir">✕</button>
       </span>
@@ -73,6 +97,7 @@ function renderizarDemandasPainel() {
       <div class="pilula-dem p-fazer"><span>A fazer</span><b>${fazer}</b></div>
       <div class="pilula-dem p-responder"><span>Para responder</span><b>${responder}</b></div>
       <div class="pilula-dem p-andamento"><span>Em andamento</span><b>${andamento}</b></div>
+      <div class="pilula-dem p-aguardando"><span>Aguardando retorno</span><b>${aguardando}</b></div>
       <div class="pilula-dem p-ok"><span>Concluídas (Hoje)</span><b>${hojeN}</b></div>
       <span class="espaco-pilulas"></span>
       <div class="pilula-dem p-ok"><span>Concluídas (Semana)</span><b>${semana}</b></div>
@@ -81,7 +106,7 @@ function renderizarDemandasPainel() {
     </div>
     <div class="linha-plano" style="margin-top:14px;">
       <input id="dem-novo" placeholder="Nova demanda (ex.: Arte promoção)">
-      <select id="dem-status-novo"><option value="fazer">A fazer</option><option value="responder">Para responder</option><option value="andamento">Em andamento</option></select>
+      <select id="dem-status-novo"><option value="fazer">A fazer</option><option value="responder">Para responder</option><option value="andamento">Em andamento</option><option value="aguardando">Aguardando retorno</option></select>
       <button class="botao pequeno" id="dem-add">+ Adicionar</button>
     </div>
 
@@ -96,7 +121,7 @@ function renderizarDemandasPainel() {
     const t = (texto ?? document.getElementById("dem-novo").value).trim();
     if (!t) return;
     const andando = status || document.getElementById("dem-status-novo").value || "fazer";
-    atualizarEstado((e) => { e.demandas.push({ id: gerarId(), cliente: "Vespor", titulo: t, data: hojeISO(), planejadaPara: hojeISO(), status: andando }); });
+    atualizarEstado((e) => { const nova = { id: gerarId(), cliente: "Vespor", titulo: t, data: hojeISO(), planejadaPara: hojeISO(), status: "fazer" }; mudarStatusDemanda(nova, andando); e.demandas.push(nova); });
     renderizarDemandasPainel();
   };
   document.getElementById("dem-add").addEventListener("click", () => adicionar());
@@ -107,7 +132,7 @@ function renderizarDemandasPainel() {
       if (acao === "excluir") { e.demandas = e.demandas.filter((x) => x.id !== id); return; }
       const d = e.demandas.find((x) => x.id === id);
       if (!d) return;
-      if (acao === "concluida") concluirDemanda(d); else d.status = acao;
+      mudarStatusDemanda(d, acao);
     });
     renderizarDemandasPainel();
   }));

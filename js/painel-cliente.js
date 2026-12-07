@@ -59,9 +59,10 @@ function renderizarPainelCliente(id) {
 
   const linhaDemanda = (d) => `
     <li class="demanda-item">
-      <span class="selo ${d.status === "andamento" ? "enviado" : "pendente"}">${STATUS_DEMANDA[d.status]}</span>
+      <span class="selo ${d.status === "andamento" ? "enviado" : d.status === "aguardando" ? "aguardando" : "pendente"}">${escaparHtml(rotuloStatusDemanda(d))}</span>
       <span class="demanda-titulo">${escaparHtml(d.titulo)}</span>${seloCategoria(d.categoria)}
       <span class="demanda-acoes">
+        ${d.status === "aguardando" ? `<button class="botao secundario pequeno" data-pcdem="fazer" data-id="${d.id}">Retornou</button>` : ""}
         ${d.status === "fazer" ? `<button class="botao secundario pequeno" data-pcdem="andamento" data-id="${d.id}">Iniciar</button>` : ""}
         <button class="botao sucesso pequeno" data-pcdem="concluida" data-id="${d.id}">Concluir</button>
         <button class="botao perigo pequeno" data-pcdem="excluir" data-id="${d.id}" title="Excluir">✕</button>
@@ -82,7 +83,7 @@ function renderizarPainelCliente(id) {
     </div>
 
     <div class="abas-cli" role="tablist">
-      ${[["hoje", "Hoje"], ["atividades", "Atividades"], ["projetos", "Projetos"], ["financeiro", "Financeiro"], ["documentos", "Documentos"], ["notas", "Notas"]].map(([k, r]) => `<button class="aba-btn${PC_ABA === k ? " ativa" : ""}" data-aba-btn="${k}" role="tab">${r}</button>`).join("")}
+      ${[["hoje", "Hoje"], ["atividades", "Atividades"], ["projetos", "Projetos"], ["parceria", "Parceria"], ["financeiro", "Financeiro"], ["documentos", "Documentos"], ["notas", "Notas"]].map(([k, r]) => `<button class="aba-btn${PC_ABA === k ? " ativa" : ""}" data-aba-btn="${k}" role="tab">${r}</button>`).join("")}
     </div>
     <div class="aba-cli ${PC_ABA === "hoje" ? "ativa" : ""}" data-aba="hoje"><div id="pc-hoje-slot"></div></div>
     <div class="aba-cli ${PC_ABA === "financeiro" ? "ativa" : ""}" data-aba="financeiro">
@@ -146,6 +147,7 @@ function renderizarPainelCliente(id) {
 
     </div>
     <div class="aba-cli ${PC_ABA === "projetos" ? "ativa" : ""}" data-aba="projetos"><div id="pc-projetos">${htmlProjetosCliente(cliente)}</div></div>
+    <div class="aba-cli ${PC_ABA === "parceria" ? "ativa" : ""}" data-aba="parceria"><div id="pc-parceria">${htmlParceriaCliente(cliente)}</div></div>
     <div class="aba-cli ${PC_ABA === "documentos" ? "ativa" : ""}" data-aba="documentos">
     ${htmlExtrasCliente(cliente)}
 
@@ -172,6 +174,7 @@ function renderizarPainelCliente(id) {
     if (slot && mod) { slot.appendChild(mod); HOJE_CLIENTE_ID = cliente.id; renderizarFocoProjeto(); renderizarVisaoDoDia(); } }
   ligarRelatorioCliente(cliente);
   ligarProjetosCliente(cliente);
+  ligarParceriaCliente(cliente);
   container.querySelectorAll("[data-aba-btn]").forEach((b) => b.addEventListener("click", () => {
     PC_ABA = b.dataset.abaBtn;
     container.querySelectorAll("[data-aba-btn]").forEach((x) => x.classList.toggle("ativa", x === b));
@@ -234,7 +237,7 @@ function renderizarPainelCliente(id) {
       if (acao === "excluir") { e.demandas = e.demandas.filter((x) => x.id !== demId); return; }
       const d = e.demandas.find((x) => x.id === demId);
       if (!d) return;
-      if (acao === "concluida") concluirDemanda(d); else d.status = acao;
+      mudarStatusDemanda(d, acao);
     });
     renderizarPainelCliente(id);
   }));

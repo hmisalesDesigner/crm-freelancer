@@ -67,6 +67,7 @@ function cartaLeadHtml(l, score) {
 }
 
 function renderizarVisaoDoDia() {
+  if (typeof renderizarBlocoProspeccao === "function") renderizarBlocoProspeccao();
   const alvoLeads = document.getElementById("painel-leads");
   const alvoTarefas = document.getElementById("painel-tarefas-dia");
   if (!alvoLeads || !alvoTarefas) return;
@@ -169,23 +170,27 @@ function renderizarVisaoDoDia() {
     const feitasOntem = (ESTADO.demandas || []).filter((d) => d.status === "concluida" && d.data === somarDiasISO(hojeStr, -1)).length;
     const dif = feitasHoje - feitasOntem;
     const urgentes = (ESTADO.demandas || []).filter((d) => d.urgente && d.status !== "concluida").length;
-    const cartao = (o) => `<${o.ir ? "button" : "div"} class="fh-item stat ${o.classe || ""}" ${o.ir ? `data-ir="${o.ir}"` : ""}>
+    const aguardandoN = (ESTADO.demandas || []).filter((d) => d.status === "aguardando");
+    const cobrarN = aguardandoN.filter(precisaCobrar).length;
+    const cartao = (o) => `<${o.ir || o.tfVista ? "button" : "div"} class="fh-item stat ${o.classe || ""}" ${o.ir ? `data-ir="${o.ir}"` : ""}${o.tfVista ? ` data-tf-vista-ir="${o.tfVista}"` : ""}>
         <span class="icone-tile" style="--c:${o.cor}">${o.icone}</span>
         <span class="stat-rotulo">${o.rotulo}</span>
         <b class="stat-num">${o.valor}</b>
         ${o.barra != null ? `<div class="barra-progresso"><div class="barra-progresso-interna" style="width:${o.barra}%;background:${o.cor}"></div></div>` : ""}
         ${o.nota ? `<small class="stat-nota ${o.notaClasse || ""}">${o.nota}</small>` : ""}
-      </${o.ir ? "button" : "div"}>`;
+      </${o.ir || o.tfVista ? "button" : "div"}>`;
     faixa.innerHTML = [
       cartao({ icone: "📋", cor: "var(--c-violeta)", rotulo: "Atividades hoje", valor: `${feitasHoje}<small>/${metaDia}</small>`, barra: pct, classe: "fh-meta",
         nota: dif > 0 ? `↑ ${dif} a mais que ontem` : dif < 0 ? `↓ ${-dif} a menos que ontem` : "igual a ontem", notaClasse: dif > 0 ? "sobe" : dif < 0 ? "desce" : "" }),
       cartao({ icone: "👤", cor: "var(--c-verde)", rotulo: "Clientes", valor: String((ESTADO.clientes || []).length), ir: "clientes" }),
       cartao({ icone: "💰", cor: "var(--c-azul)", rotulo: "A receber", valor: txt("painel-a-receber"), ir: "pagamentos" }),
       cartao({ icone: "📈", cor: "var(--c-ambar)", rotulo: "Faturado no mês", valor: txt("painel-faturamento-mes"), nota: txt("painel-meta-texto") }),
+      aguardandoN.length ? cartao({ icone: "⏳", cor: "var(--c-ambar)", rotulo: "Aguardando retorno", valor: String(aguardandoN.length), tfVista: "aguardando", classe: cobrarN ? "fh-urgente" : "", nota: cobrarN ? `${cobrarN} para cobrar` : "" }) : "",
       urgentes ? cartao({ icone: "🚨", cor: "var(--c-rosa)", rotulo: "Urgente", valor: String(urgentes), classe: "fh-urgente" }) : "",
       ativos.length ? cartao({ icone: "🔎", cor: "var(--cor-primaria)", rotulo: "Novos leads", valor: String(ativos.length), ir: "prospeccao", classe: "fh-lead" }) : "",
     ].join("");
     faixa.querySelectorAll("[data-ir]").forEach((b) => b.addEventListener("click", () => irParaPagina(b.dataset.ir)));
+    faixa.querySelectorAll("[data-tf-vista-ir]").forEach((b) => b.addEventListener("click", () => abrirTarefasVista(b.dataset.tfVistaIr)));
   }
 
   /* --- clientes (visão de todos) --- */
@@ -273,7 +278,7 @@ function renderizarVisaoDoDia() {
   document.querySelectorAll("[data-filtro-tarefas]").forEach((b) => b.addEventListener("click", () => { FILTRO_TAREFAS = b.dataset.filtroTarefas; renderizarVisaoDoDia(); }));
   document.querySelectorAll("#painel-leads [data-ir], #painel-tarefas-dia [data-ir]").forEach((b) => b.addEventListener("click", () => irParaPagina(b.dataset.ir)));
   alvoTarefas.querySelectorAll("[data-status-dem]").forEach((sel) => sel.addEventListener("change", () => {
-    atualizarEstado((e) => { const d = e.demandas.find((x) => x.id === sel.dataset.statusDem); if (d) { if (sel.value === "concluida") concluirDemanda(d); else d.status = sel.value; } });
+    atualizarEstado((e) => { const d = e.demandas.find((x) => x.id === sel.dataset.statusDem); if (d) { if (sel.value === "aguardando" && !d.aguardandoDe) { const de = prompt("Aguardando retorno de quem? (ex.: RH da empresa)", ""); mudarStatusDemanda(d, "aguardando", de === null ? "" : de.trim()); } else mudarStatusDemanda(d, sel.value); } });
     atualizarPainel();
   }));
   alvoTarefas.querySelectorAll("[data-status-follow]").forEach((sel) => sel.addEventListener("change", () => {
@@ -298,6 +303,8 @@ function renderizarVisaoDoDia() {
     atualizarPainel();
   }));
   alvoTarefas.querySelectorAll("[data-concluir-dia]").forEach((b) => b.addEventListener("click", () => {
+    const rec = (ESTADO.demandas || []).find((x) => x.id === b.dataset.concluirDia);
+    if (rec && (rec.registraAvaliacoes || rec.recorrencia) && typeof tfConcluir === "function") { tfConcluir(rec.id); atualizarPainel(); return; } // rotinas: pergunta as avaliações / gera a próxima
     atualizarEstado((e) => { const d = e.demandas.find((x) => x.id === b.dataset.concluirDia); if (d) concluirDemanda(d); });
     atualizarPainel();
   }));

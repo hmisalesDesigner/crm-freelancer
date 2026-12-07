@@ -23,6 +23,7 @@ const DADOS_PADRAO = {
     limiteMeiAnual: 81000,
     clienteFixoMensal: 3000,
     acaoB3: { ticker: "", percentualReserva: 10, valorMinimo: 25, valorMaximo: 60 }, // reserva ajustada à faixa [mín, máx]
+    prospeccaoDiaria: { ativa: true, minutos: 45, metaContatos: 5, horario: "08:30" }, // bloco protegido de prospecção
     nomeProfissional: "Henrique",
     whatsapp: "",             // só números, com DDD (ex: 44999999999)
     validadeOrcamentoDias: 7,
@@ -70,6 +71,9 @@ const DADOS_PADRAO = {
   demandas: [],        // { id, cliente (nome em texto), clienteId?, titulo, data (AAAA-MM-DD), status: "fazer"|"andamento"|"concluida", semana?, categoria? }
   avaliacoesGoogle: [], // { id, data (AAAA-MM-DD), tipo: "positiva"|"negativa", quantidade, cliente (nome em texto) }
   projetosVideo: [],   // { id, nome, cliente, clienteId, ativoId, modulos: [{ id, nome, feitas: [índices das etapas concluídas] }] }
+  prospeccaoDias: {},  // { "AAAA-MM-DD": { manual: contatos fora do CRM, feito: bloco concluído } }
+  diarioNotas: {},     // { "AAAA-MM-DD": "anotação do dia" }
+  diarioMarcas: {},    // { "AAAA-MM-DD": "verde" } (dia organizado)
   cronometroAtivo: null, // { tarefaId, inicio (ISO) }
   modelosOrcamento: [  // { id, nome, descricao, modo, quantidade, valorUnitario }
     { id: "modelo-stories", nome: "5 stories/reels (R$ 40 por peça)", descricao: "Criação de 5 stories/reels para Instagram", modo: "peca", quantidade: 5, valorUnitario: 40 },
@@ -268,6 +272,51 @@ function normalizarDados(dados) {
     }
   }
   completo.projetoTreinamentoVespor = true;
+  if (!dados.projetosHub2026) { // prazos, progresso dos módulos 10–15 e novos projetos da Vespor (informados pelo Henrique)
+    const vp = completo.clientes.find((c) => /vespor/i.test(c.nome || ""));
+    const base = { cliente: "Vespor", clienteId: vp ? vp.id : undefined, foco: false };
+    const tre = completo.projetosVideo.find((p) => p.id === "pj-treinamento-vespor");
+    if (tre) {
+      if (!tre.prazo) tre.prazo = "2026-10-30"; // cronograma do gestor
+      const marca = (id, feitas) => { const m = tre.modulos.find((x) => x.id === id); if (m && !(m.feitas || []).length) m.feitas = feitas; };
+      ["vp-mod10", "vp-mod11"].forEach((id) => marca(id, [0, 1, 2, 3])); // roteiro, locução, tratamento e inserção na edição; falta gravar as telas
+      ["vp-mod12", "vp-mod13", "vp-mod14", "vp-mod15"].forEach((id) => marca(id, [0])); // só o roteiro
+    }
+    if (!completo.projetosVideo.some((p) => p.id === "pj-protheus")) {
+      completo.projetosVideo.push({ ...base, id: "pj-protheus", nome: "Protheus", rotulo: "Módulo", prazo: "2026-11-30", modulos: [{ id: "protheus-1", nome: "Módulo Protheus (detalhar os itens)", feitas: [] }], ativoId: "protheus-1" });
+    }
+    if (!completo.projetosVideo.some((p) => p.id === "pj-vespor-pro")) {
+      completo.projetosVideo.push({ ...base, id: "pj-vespor-pro", nome: "Vespor PRO — atualização B2B", rotulo: "Item",
+        etapas: ["Roteiro", "Locução (IA de voz)", "Tratar e refinar a locução", "Gravar a tela (usuário de teste)", "Editar as gravações", "Trilha sonora", "Textos, animações e transições"],
+        modulos: [{ id: "vpro-cadastro", nome: "Nova tela de cadastro", feitas: [] }, { id: "vpro-pix", nome: "Novo formulário de pagamento PIX", feitas: [] }], ativoId: "vpro-cadastro" });
+    }
+  }
+  completo.projetosHub2026 = true;
+  if (!dados.rotinasHub2026) { // rotina diária das avaliações do Google (dias úteis) e envio da SIPAT para aprovação do RH
+    const vp = completo.clientes.find((c) => /vespor/i.test(c.nome || ""));
+    const dt = new Date(); while (dt.getDay() === 0 || dt.getDay() === 6) dt.setDate(dt.getDate() + 1);
+    const primeiroUtil = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    const base = { cliente: "Vespor", clienteId: vp ? vp.id : undefined, categoria: "Suporte", status: "fazer" };
+    if (!completo.demandas.some((d) => d.id === "rot-avaliacoes-varejocar")) {
+      completo.demandas.push({ ...base, id: "rot-avaliacoes-varejocar", titulo: "Responder avaliações Google Meu Negócio — Varejocar", data: primeiroUtil, planejadaPara: primeiroUtil, prioridade: "media", etiquetas: ["avaliacoes"],
+        recorrencia: { tipo: "diaria", intervalo: 1, uteis: true }, registraAvaliacoes: true, avaliacoesLoja: "Varejocar" });
+    }
+    if (!completo.demandas.some((d) => d.id === "vp-sipat-3")) {
+      completo.demandas.push({ ...base, id: "vp-sipat-3", titulo: "Enviar as artes e listas da SIPAT para o RH aprovar", data: hojeISOLocal(), planejadaPara: hojeISOLocal(), prioridade: "alta", campanha: "SIPAT 2026" });
+    }
+  }
+  completo.rotinasHub2026 = true;
+  if (!dados.petshopPreparacao2026) { // o trabalho com o petshop (iFood + Mercado Livre, por % do lucro) só começa em jan/2027: tarefas de preparação em dezembro
+    const t = (n, data, titulo, detalhe) => ({ id: "pet-prep-" + n, cliente: "Petshop (preparação)", titulo, data, planejadaPara: data, status: "fazer", prioridade: "media", etiquetas: ["petshop"], detalhe });
+    [t(1, "2026-12-14", "Definir por escrito o que é “lucro” e a minha parte (50%)", "Vendas − custo dos produtos − taxas da plataforma − frete − anúncios. Escrever em poucas linhas e guardar na aba Parceria do cliente."),
+     t(2, "2026-12-16", "Fazer um modelo de acordo simples da parceria", "Lucro, % da minha parte, quem paga anúncios, prazo de pagamento, relatório mensal, acessos, duração e aviso prévio."),
+     t(3, "2026-12-17", "Estudar o iFood (painel, cardápio, taxas e repasses)", "Entender como a loja aparece, as taxas cobradas, promoções e quando o dinheiro cai."),
+     t(4, "2026-12-21", "Estudar o Mercado Livre (anúncios, reputação, envios e tarifas)", "Entender tipos de anúncio, tarifas, reputação do vendedor e como o envio é pago."),
+     t(5, "2026-12-28", "Reunião com o dono: lucro, acessos e data de início", "Fechar a definição de lucro, pedir acessos como colaborador e combinar o piloto."),
+     t(6, "2026-12-30", "Confirmar acessos e metas do 1º mês", "Testar os logins, anotar o ponto de partida (vendas, reputação) e definir a meta de janeiro.")]
+      .forEach((d) => { if (!completo.demandas.some((x) => x.id === d.id)) completo.demandas.push(d); });
+  }
+  completo.petshopPreparacao2026 = true;
   completo.atividadesVespor16a17Nov2026 = true;
   // migração: etapas renomeadas ("Em andamento" -> "Ativos", "Entregue" -> "Inativos")
   completo.clientes.forEach((c) => {
