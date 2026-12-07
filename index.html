@@ -1,26 +1,29 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-tema="escuro">
 <head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CRM Freelancer</title>
-<meta name="theme-color" content="#4f46e5">
+<meta name="theme-color" content="#0b0b0c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="icon" type="image/png" href="icone-192.png">
 <script>
   // Versão do site: muda a cada publicação (e a cada clique em "Atualizar") para o navegador nunca reaproveitar arquivos antigos.
-  window.VERSAO_SITE = "1.2.4";
+  window.VERSAO_SITE = "1.3.0";
   (function () {
     // A versão dos arquivos é SEMPRE a da publicação. O "_v" do botão Atualizar só entra como sufixo,
     // senão um "_v" antigo preso na barra de endereço faria o site carregar para sempre os arquivos velhos.
     var forcar = new URLSearchParams(location.search).get("_v");
     window.__v = encodeURIComponent(window.VERSAO_SITE + (forcar ? "-" + forcar : ""));
     document.write('<link rel="stylesheet" href="css/estilo.css?v=' + window.__v + '">');
+    document.write('<link rel="stylesheet" href="css/workspace.css?v=' + window.__v + '">');
 
     // Lista de scripts (em ordem de execução). O histórico de demandas (demandas-seed.js, ~200 KB) só é baixado
     // na primeira vez: depois que o histórico já foi importado ele não é mais necessário.
-    var arquivos = ["js/demandas-seed.js", "js/dados.js", "js/utilitarios.js", "js/calculadora.js", "js/clientes.js", "js/funil.js", "js/orcamentos.js", "js/prospeccao.js", "js/pagamentos.js", "js/tempo.js", "js/despesas.js", "js/demandas.js", "js/tarefas.js", "js/diario.js", "js/avaliacoes.js", "js/followup.js", "js/grafico.js", "js/lembretes.js", "js/exportar.js", "js/documentos.js", "js/contratos-modelos.js", "js/contratos.js", "js/cliente-extras.js", "js/projetos.js", "js/projetos-hub.js", "js/rotinas.js", "js/parceria.js", "js/relatorio.js", "js/painel-cliente.js", "js/painel-visao.js", "js/painel-dia.js", "js/app.js", "js/login.js", "js/google-drive.js"];
+    var arquivos = ["js/demandas-seed.js", "js/dados.js", "js/utilitarios.js", "js/calculadora.js", "js/clientes.js", "js/funil.js", "js/orcamentos.js", "js/prospeccao.js", "js/pagamentos.js", "js/tempo.js", "js/despesas.js", "js/demandas.js", "js/tarefas.js", "js/diario.js", "js/avaliacoes.js", "js/followup.js", "js/grafico.js", "js/lembretes.js", "js/exportar.js", "js/documentos.js", "js/contratos-modelos.js", "js/contratos.js", "js/cliente-extras.js", "js/projetos.js", "js/projetos-hub.js", "js/rotinas.js", "js/parceria.js", "js/relatorio.js", "js/painel-cliente.js", "js/painel-entregas.js", "js/painel-visao.js", "js/painel-dia.js", "js/app.js", "js/login.js", "js/google-drive.js"];
     var jaImportou = false;
     try { jaImportou = (localStorage.getItem("crm_freelancer_dados_v1") || "").indexOf('"demandasVespor":true') !== -1; } catch (e) {}
     if (jaImportou) arquivos.shift();
@@ -83,6 +86,14 @@
       <section id="pagina-painel" class="pagina ativa">
         <div class="hero" id="hero-painel"></div>
         <div class="faixa-hoje" id="faixa-hoje"></div>
+
+        <div class="secao-dia" id="painel-entregas-sec">
+          <div class="cabecalho-secao">
+            <h3 class="titulo-pilula">Entregas de hoje <b id="painel-entregas-contagem">0</b></h3>
+            <div class="filtros-dia" id="painel-entregas-filtros"></div>
+          </div>
+          <div class="grade-tarefas" id="painel-entregas"></div>
+        </div>
 
         <div class="grade-visao">
           <div class="cartao-visao" id="painel-projetos"></div>

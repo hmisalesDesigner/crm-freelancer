@@ -1,0 +1,85 @@
+/* ===== Visual "Workspace": preto, laranja, cartões com aba e botões em pílula (v1.3) ===== */
+html[data-tema="escuro"] {
+  --cor-fundo: #0b0b0c; --cor-fundo-painel: #171718; --cor-borda: #29292b;
+  --cor-texto: #f3f2ef; --cor-texto-suave: #8f8f95;
+  --cor-primaria: #ff9d2e; --cor-destaque: #ff9d2e; --cor-primaria-clara: #2d1e0b; --cor-texto-sobre-primaria: #1c1203;
+  --sombra: none;
+}
+html[data-tema="claro"] {
+  --cor-fundo: #f2f0ec; --cor-fundo-painel: #ffffff; --cor-borda: #e3e0da;
+  --cor-texto: #1b1b1c; --cor-texto-suave: #6f6c66;
+  --cor-primaria: #e8710a; --cor-destaque: #e8710a; --cor-primaria-clara: #fdebd8; --cor-texto-sobre-primaria: #ffffff;
+}
+html[data-tema="escuro"] body { background: radial-gradient(900px 420px at 15% -8%, #1b140c 0%, transparent 65%), var(--cor-fundo); }
+.ws-titulo, .titulo-pilula, .ws-num b, .logo, .tarefa-titulo h4 { font-family: "Syne", "Inter", sans-serif; }
+
+/* menu: item ativo em pílula laranja */
+.menu-item { border-radius: 999px; }
+.menu-item.ativo { background: var(--cor-primaria); color: var(--cor-texto-sobre-primaria); font-weight: 600; }
+.logo span { color: var(--cor-primaria); }
+
+/* cabeçalho do Painel */
+.hero { background: none; color: inherit; padding: 2px 0 14px; margin-bottom: 8px; border-radius: 0; align-items: flex-end; gap: 14px 40px; }
+.ws-esq small { color: var(--cor-texto-suave); font-size: 12px; text-transform: none; opacity: 1; }
+.ws-linha { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 2px 0 4px; }
+.ws-titulo { margin: 0; font-size: 38px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; text-transform: uppercase; }
+.ws-pilula { background: var(--cor-texto); color: var(--cor-fundo); border: none; border-radius: 999px; padding: 7px 16px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.ws-pilula:hover { background: var(--cor-primaria); color: var(--cor-texto-sobre-primaria); }
+.ws-frase { margin: 0; color: var(--cor-texto-suave); font-size: 12.5px; }
+.ws-numeros { display: flex; gap: 8px 34px; flex-wrap: wrap; }
+.ws-num { background: none; border: none; color: inherit; text-align: left; padding: 0; cursor: pointer; }
+.ws-num b { display: block; font-size: 32px; font-weight: 700; line-height: 1.05; letter-spacing: -.02em; }
+.ws-num span { font-size: 12px; color: var(--cor-texto-suave); }
+.ws-num:hover b { color: var(--cor-primaria); }
+.ws-num.alerta b { color: var(--cor-perigo); }
+.faixa-hoje { display: none; }
+
+/* títulos de seção em pílula com contorno */
+.titulo-pilula { border: 1px solid var(--cor-primaria); border-radius: 999px; padding: 5px 15px; font-size: 14px; font-weight: 700; }
+.cabecalho-secao { margin-bottom: 18px; }
+.secao-dia { margin-bottom: 26px; }
+.filtros-dia .chip { border-radius: 999px; padding: 4px 12px; font-size: 12px; border: 1px solid var(--cor-borda); background: transparent; color: var(--cor-texto); }
+.filtros-dia .chip:hover { border-color: var(--cor-primaria); }
+.filtros-dia .chip.ativo { background: var(--cor-texto); color: var(--cor-fundo); border-color: var(--cor-texto); }
+.ent-mais { align-self: center; justify-self: start; }
+
+/* cartões com aba: avatar na aba, botões redondos recortados no canto */
+.grade-tarefas { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px 14px; margin-top: 0; }
+.card-tarefa, .card-tarefa.destaque { --c: var(--cor-fundo-painel); padding-top: 42px; color: var(--cor-texto); }
+.card-tarefa.destaque { --c: var(--cor-primaria); color: var(--cor-texto-sobre-primaria); }
+.tarefa-tab, .tarefa-avatar { display: flex; }
+.tarefa-tab { display: block; width: calc(100% - 82px); height: 48px; border: none !important; box-shadow: none !important; border-radius: 22px 22px 0 0; }
+.tarefa-tab::after { top: 27px; right: -20px; width: 17px; height: 17px; background: radial-gradient(circle at 100% 0, transparent 19px, var(--c) 20px); }
+.tarefa-avatar { left: 12px; top: 6px; width: 32px; height: 32px; font-size: 13px; box-shadow: none; }
+.card-tarefa.destaque .tarefa-avatar { background: #1a1a1a; color: #fff; }
+.tarefa-acoes-topo { top: 1px; right: 0; gap: 6px; }
+.circulo-btn { width: 33px; height: 33px; font-size: 13px; background: var(--cor-fundo-painel); border: 1px solid var(--cor-borda); color: var(--cor-texto); border-radius: 50%; }
+.circulo-btn:hover { border-color: var(--cor-primaria); color: var(--cor-primaria); background: var(--cor-fundo-painel); }
+.tarefa-corpo, .card-tarefa.destaque .tarefa-corpo { border: none; border-radius: 0 22px 22px 22px; background: var(--c); padding: 12px 15px 13px; gap: 8px; min-height: 108px; cursor: pointer; }
+.tarefa-titulo h4 { font-size: 15px; font-weight: 700; padding-right: 0; line-height: 1.22; }
+.tarefa-titulo p { font-size: 11.5px; }
+.card-tarefa .tarefa-select { border-radius: 999px; padding: 4px 10px; font-size: 11.5px; max-width: 170px; }
+.card-tarefa.destaque .tarefa-select { background: rgba(0,0,0,.18); border-color: transparent; color: inherit; }
+.card-tarefa.destaque .chip-mini { background: rgba(0,0,0,.15); border-color: transparent; color: inherit; }
+.card-tarefa.destaque .circulo-btn { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
+html[data-tema="claro"] .tarefa-corpo { box-shadow: 0 1px 0 var(--cor-borda); }
+
+/* cartões de leads e demais painéis mais arredondados */
+.card-pasta, .cartao-visao, .card { border-radius: 20px; }
+.cartao-visao { padding: 14px 16px; }
+
+/* celular */
+@media (max-width: 760px) { .ws-titulo { font-size: 28px; } .ws-num b { font-size: 24px; } .hero { align-items: flex-start; } }
+
+/* só o cartão de entrega mais urgente fica laranja; no Painel o título grande já diz a página */
+.card-tarefa.destaque { --c: var(--cor-fundo-painel); color: var(--cor-texto); }
+#painel-entregas .card-tarefa.destaque { --c: var(--cor-primaria); color: var(--cor-texto-sobre-primaria); }
+.card-tarefa.destaque .tarefa-avatar { background: var(--cor-primaria); color: var(--cor-texto-sobre-primaria); }
+#painel-entregas .card-tarefa.destaque .tarefa-avatar { background: #1a1a1a; color: #fff; }
+.card-tarefa.destaque .tarefa-select { background: var(--cor-fundo); border-color: var(--cor-borda); color: var(--cor-texto); }
+#painel-entregas .card-tarefa.destaque .tarefa-select { background: rgba(0,0,0,.18); border-color: transparent; color: inherit; }
+.card-tarefa.destaque .circulo-btn { background: var(--cor-fundo-painel); border-color: var(--cor-borda); color: var(--cor-texto); }
+#painel-entregas .card-tarefa.destaque .circulo-btn { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
+.card-tarefa.destaque .chip-mini { background: var(--cor-fundo); border-color: var(--cor-borda); color: var(--cor-texto-suave); }
+#painel-entregas .card-tarefa.destaque .chip-mini { background: rgba(0,0,0,.15); border-color: transparent; color: inherit; }
+.topo:has(~ #pagina-painel.ativa) #titulo-pagina, .conteudo:has(#pagina-painel.ativa) #titulo-pagina { visibility: hidden; }

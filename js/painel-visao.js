@@ -6,7 +6,7 @@
 const COR_CATEGORIA_PAINEL = { "Arte": "var(--c-violeta)", "Vídeo/Áudio": "var(--c-ambar)", "Suporte": "var(--c-azul)", "Revisão": "var(--c-verde)" };
 const ICONE_CATEGORIA_PAINEL = { "Arte": "🎨", "Vídeo/Áudio": "🎬", "Suporte": "🛠️", "Revisão": "🔍" };
 
-/** Faixa de boas-vindas com a data de hoje. */
+/** Cabeçalho do Painel: saudação, título e três números grandes (hoje, atrasadas, a receber). */
 function renderizarHeroPainel() {
   const alvo = document.getElementById("hero-painel");
   if (!alvo) return;
@@ -16,13 +16,21 @@ function renderizarHeroPainel() {
   const meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
   const hora = hoje.getHours();
   const saudacao = hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite";
+  const lista = typeof listarEntregasHoje === "function" ? listarEntregasHoje() : [];
+  const atrasadas = lista.filter((o) => o.atrasada).length;
+  const receber = (document.getElementById("painel-a-receber") || {}).textContent || "R$ 0,00";
   alvo.innerHTML = `
-    <div class="hero-texto">
-      <small>${(dias[hoje.getDay()][0].toUpperCase() + dias[hoje.getDay()].slice(1))}, ${hoje.getDate()} de ${meses[hoje.getMonth()]} de ${hoje.getFullYear()}</small>
-      <h2>${saudacao}${nome ? ", " + escaparHtml(nome) : ""}</h2>
-      <p>Planeje o dia · Foque no próximo passo · Entregue</p>
+    <div class="ws-esq">
+      <small>${dias[hoje.getDay()]}, ${hoje.getDate()} de ${meses[hoje.getMonth()]} · ${saudacao}${nome ? ", " + escaparHtml(nome) : ""}</small>
+      <div class="ws-linha"><h2 class="ws-titulo">Painel</h2><button class="ws-pilula" data-ir="tarefas">+ Nova tarefa</button></div>
+      <p class="ws-frase">Uma entrega por vez constrói o mês inteiro.</p>
     </div>
-    <div class="hero-frase">Uma entrega por vez<br>constrói o mês inteiro.</div>`;
+    <div class="ws-numeros">
+      <button class="ws-num" data-ir="tarefas"><b>${lista.length - atrasadas}</b><span>para hoje</span></button>
+      <button class="ws-num ${atrasadas ? "alerta" : ""}" data-ir="tarefas"><b>${atrasadas}</b><span>atrasadas</span></button>
+      <button class="ws-num" data-ir="pagamentos"><b>${escaparHtml(receber)}</b><span>a receber</span></button>
+    </div>`;
+  alvo.querySelectorAll("[data-ir]").forEach((b) => b.addEventListener("click", () => irParaPagina(b.dataset.ir)));
 }
 
 /** Cartões de projetos com barra de progresso (todos os clientes). */
@@ -77,6 +85,7 @@ function renderizarGradeSemana() {
 
 function renderizarVisaoPainel() {
   renderizarHeroPainel();
+  if (typeof renderizarEntregasHoje === "function") { ligarEntregasHoje(); renderizarEntregasHoje(); }
   renderizarProjetosPainel();
   renderizarGradeSemana();
 }
