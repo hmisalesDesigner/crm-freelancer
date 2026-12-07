@@ -116,6 +116,51 @@ html[data-tema="claro"] .tabela select.sel-status { color: #37352f; }
 .modal-rodape .perigo:hover { background: color-mix(in srgb, var(--perigo) 12%, transparent); }
 .modal-rodape .nota { color: var(--suave); font-size: 12px; }
 
+/* clientes */
+.rolagem-x { overflow-x: auto; }
+.tabela td.num, .tabela th.num { text-align: right; white-space: nowrap; }
+.tabela .suave, .suave { color: var(--suave); }
+.tabela select.sel-etapa { background: transparent; border: 1px solid transparent; border-radius: 4px; padding: 2px 4px; cursor: pointer; }
+.tabela select.sel-etapa:hover { background: color-mix(in srgb, var(--texto) 6%, transparent); }
+.tabela select.sel-etapa option { background: var(--superficie); }
+.tabela tr.linha[data-cliente] { cursor: pointer; }
+.barra input[type="search"] { background: transparent; border: 1px solid var(--linha); border-radius: 4px; padding: 4px 8px; width: 160px; }
+.cartao-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--suave); font-size: 12px; margin-top: 4px; }
+.pilula.s-atraso { background: color-mix(in srgb, var(--perigo) 28%, transparent); }
+.sem-ficha { margin-top: 24px; color: var(--suave); }
+.sem-ficha .mais { width: auto; display: block; }
+.voltar { margin: 18px 0 0; }
+.link { color: var(--suave); padding: 3px 6px; border-radius: 4px; }
+.link:hover { background: color-mix(in srgb, var(--texto) 7%, transparent); color: var(--texto); }
+.link.perigo { color: var(--perigo); }
+.ficha-cab { padding-top: 6px; }
+.ficha-titulo { width: 100%; background: none; border: none; font-size: 34px; font-weight: 700; letter-spacing: -.01em; padding: 0; }
+.ficha-titulo:focus { outline: none; }
+.ficha-props { max-width: 520px; margin: 4px 0 8px; }
+.ficha-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 40px; }
+.ficha-grade > * { min-width: 0; }
+.ficha-grade .bloco.largo { grid-column: 1 / -1; }
+.bloco { padding: 8px 0 12px; }
+.bloco h3 { font-size: 15px; font-weight: 600; margin: 0 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--linha); }
+.bloco h3 .n { color: var(--suave); font-weight: 400; font-size: 13px; margin-left: 6px; }
+.bloco .vazio { padding: 6px 0; }
+.pend, .linha-simples { display: flex; align-items: center; gap: 10px; padding: 5px 4px; border-radius: 4px; }
+.pend:hover, .linha-simples.clicavel:hover { background: color-mix(in srgb, var(--texto) 5%, transparent); }
+.pend.feito span { color: var(--suave); text-decoration: line-through; }
+.pend span { flex: 1; }
+.pend .x { color: var(--suave); opacity: 0; padding: 0 6px; }
+.pend:hover .x { opacity: 1; }
+.linha-simples .grande { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.linha-simples.clicavel { cursor: pointer; }
+.linha-simples .valor { font-variant-numeric: tabular-nums; }
+.linha-simples .atraso { color: var(--perigo); }
+.nova-campo { width: 100%; background: transparent; border: 1px solid transparent; border-radius: 4px; padding: 5px 4px; margin-top: 2px; }
+.nova-campo:hover { background: color-mix(in srgb, var(--texto) 5%, transparent); }
+.nova-campo:focus { border-color: var(--acento); outline: none; }
+.nota-item { padding: 4px 4px; }
+.rodape-ficha { margin: 24px 0 0; }
+@media (max-width: 760px) { .conteudo { min-width: 0; width: 100%; } .linha-simples { flex-wrap: wrap; } .linha-simples .grande { white-space: normal; flex-basis: 60%; } .ficha-grade { grid-template-columns: 1fr; } .ficha-titulo { font-size: 26px; } .ficha-props { grid-template-columns: 100px 1fr; } }
+
 @media (max-width: 760px) {
   .app { flex-direction: column; }
   .lateral { width: 100%; height: auto; position: static; flex-direction: row; align-items: center; flex-wrap: wrap; padding: 8px; gap: 6px; }

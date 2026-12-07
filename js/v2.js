@@ -104,8 +104,21 @@ function htmlTabela() {
     ${lista.length > limite ? `<button class="mais" data-mais-tabela="1">Mostrar mais (${lista.length - limite})</button>` : ""}`;
 }
 
-/* ---------- página ---------- */
+/* ---------- páginas ---------- */
+function paginaAtual() {
+  const h = location.hash.replace(/^#\/?/, "");
+  if (h.startsWith("cliente/")) return { nome: "cliente", id: decodeURIComponent(h.slice(8)) };
+  return { nome: h === "clientes" ? "clientes" : "tarefas" };
+}
 function desenhar() {
+  const pg = paginaAtual();
+  document.querySelectorAll(".menu-item").forEach((b) => b.classList.toggle("ativo", b.dataset.pagina === (pg.nome === "cliente" ? "clientes" : pg.nome)));
+  if (pg.nome === "tarefas") desenharTarefas();
+  else if (pg.nome === "clientes") desenharClientes();
+  else desenharFicha(pg.id);
+  }
+function irPara(destino) { location.hash = "#/" + destino; }
+function desenharTarefas() {
   const clientes = [...new Set((ESTADO.demandas || []).filter((d) => !d.paiId && d.cliente).map((d) => d.cliente))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const focoBusca = document.activeElement && document.activeElement.id === "busca";
   el("pagina").innerHTML = `
@@ -231,7 +244,10 @@ function inicializarApp() {
   el("btn-atualizar-site").addEventListener("click", recarregarSiteSemCache);
   el("versao-site").textContent = "v" + (window.VERSAO_SITE || "?");
   try { if (new URLSearchParams(location.search).has("_v")) { const u = new URL(location.href); u.searchParams.delete("_v"); history.replaceState(null, "", u.toString()); } } catch (e) { /* sem history */ }
+  document.querySelectorAll(".menu-item").forEach((b) => b.addEventListener("click", () => irPara(b.dataset.pagina)));
+  window.addEventListener("hashchange", () => { desenhar(); window.scrollTo(0, 0); });
   ligarEventos();
+  ligarEventosClientes();
   desenhar();
 }
 document.addEventListener("DOMContentLoaded", inicializarApp);

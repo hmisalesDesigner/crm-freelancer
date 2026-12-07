@@ -10,13 +10,13 @@
 <link rel="icon" type="image/png" href="icone-192.png">
 <script>
   // Versão do site: muda a cada publicação (e a cada clique em "Atualizar") para o navegador nunca reaproveitar arquivos antigos.
-  window.VERSAO_SITE = "2.0";
+  window.VERSAO_SITE = "2.1";
   (function () {
     var forcar = new URLSearchParams(location.search).get("_v");
     window.__v = encodeURIComponent(window.VERSAO_SITE + (forcar ? "-" + forcar : ""));
     document.write('<link rel="stylesheet" href="css/v2.css?v=' + window.__v + '">');
     // O histórico de demandas (demandas-seed.js, ~200 KB) só é baixado na primeira vez.
-    var arquivos = ["js/demandas-seed.js", "js/dados.js", "js/utilitarios.js", "js/demandas.js", "js/recorrencia.js", "js/login.js", "js/google-drive.js", "js/v2.js"];
+    var arquivos = ["js/demandas-seed.js", "js/dados.js", "js/utilitarios.js", "js/demandas.js", "js/recorrencia.js", "js/login.js", "js/google-drive.js", "js/v2.js", "js/clientes.js"];
     var jaImportou = false;
     try { jaImportou = (localStorage.getItem("crm_freelancer_dados_v1") || "").indexOf('"demandasVespor":true') !== -1; } catch (e) {}
     if (jaImportou) arquivos.shift();
@@ -38,6 +38,7 @@
       <div class="marca">CRM Freelancer</div>
       <nav class="menu">
         <button class="menu-item ativo" data-pagina="tarefas">Tarefas</button>
+        <button class="menu-item" data-pagina="clientes">Clientes</button>
       </nav>
       <div class="lateral-rodape">
         <span id="status-drive" class="status-drive"></span>
