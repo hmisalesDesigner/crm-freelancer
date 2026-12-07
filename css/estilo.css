@@ -452,7 +452,7 @@ html:not([data-tema="escuro"]) .selo.cat-revisao { background: #fce7f3; color: #
   grid-template-columns: 1fr 320px;
   gap: 15px;
   align-items: start;
-  max-width: 980px;
+
 }
 .painel-lateral-resumo {
   background: var(--cor-fundo-painel);
@@ -500,7 +500,7 @@ html:not([data-tema="escuro"]) .selo.cat-revisao { background: #fce7f3; color: #
 .lista-prospeccao {
   display: grid;
   gap: 8px;
-  max-width: 700px;
+
 }
 .item-prospeccao {
   background: var(--cor-fundo-painel);
@@ -1023,7 +1023,7 @@ button.fh-item.stat { cursor: pointer; } button.fh-item.stat:hover { border-colo
 .card .icone-tile { margin-bottom: 8px; }
 
 /* ===== Tela "Tarefas" (estilo Todoist) ===== */
-.tf-layout { display: grid; grid-template-columns: 230px 1fr; gap: 20px; align-items: start; max-width: 1100px; }
+.tf-layout { display: grid; grid-template-columns: 230px 1fr; gap: 20px; align-items: start; }
 .tf-lateral { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 2px; }
 .tf-lateral h5 { margin: 14px 7px 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--cor-texto-suave); }
 .tf-nota { color: var(--cor-texto-suave); padding: 4px 7px; }
@@ -1099,12 +1099,12 @@ html:not([data-tema="escuro"]) .selo.aguardando { background: #ede9fe; color: #6
 @media (max-width: 900px) { .tf-m-grade.tres { grid-template-columns: 1fr; } }
 
 /* ---- Diário (v1.1) ---- */
-.dr-topo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; max-width: 980px; }
+.dr-topo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
 .dr-nav { display: flex; gap: 4px; }
 .dr-nav button, .dr-copiar-sem { background: var(--cor-fundo-painel); border: 1px solid var(--cor-borda); color: var(--cor-texto); border-radius: 8px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: 12px; }
 .dr-nav button:hover, .dr-copiar-sem:hover { border-color: var(--cor-primaria); }
 .dr-titulo { flex: 1; min-width: 153px; } .dr-titulo h2 { margin: 0; font-size: 18px; } .dr-titulo small { color: var(--cor-texto-suave); }
-.dr-dias { display: flex; flex-direction: column; gap: 10px; max-width: 980px; }
+.dr-dias { display: flex; flex-direction: column; gap: 10px; }
 .dr-dia { background: var(--cor-fundo-painel); border: 1px solid var(--cor-borda); border-left: 4px solid var(--cor-borda); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; }
 .dr-dia.hoje { border-left-color: var(--cor-primaria); }
 .dr-dia.verde { border-left-color: var(--c-verde); background: color-mix(in srgb, var(--c-verde) 6%, var(--cor-fundo-painel)); }
@@ -1128,7 +1128,7 @@ html:not([data-tema="escuro"]) .selo.aguardando { background: #ede9fe; color: #6
 .dr-add input { flex: 1; min-width: 0; } .dr-add select { width: auto; }
 .dr-add button { background: var(--cor-primaria-clara); color: var(--cor-primaria); border: none; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-weight: 600; font-size: 12px; }
 .dr-nota { width: 100%; resize: vertical; min-height: 29px; font-size: 12px; background: transparent; border: 1px dashed var(--cor-borda); border-radius: 8px; padding: 6px 8px; color: var(--cor-texto); font-family: inherit; }
-.dr-rodape { color: var(--cor-texto-suave); font-size: 11.5px; max-width: 980px; }
+.dr-rodape { color: var(--cor-texto-suave); font-size: 11.5px; }
 @media (max-width: 700px) { .dr-it { opacity: 1; } .dr-add { flex-wrap: wrap; } }
 
 /* ---- Projetos (v1.1) ---- */
@@ -1138,13 +1138,13 @@ html:not([data-tema="escuro"]) .selo.aguardando { background: #ede9fe; color: #6
 html:not([data-tema="escuro"]) .pz.atrasado { background: #fee2e2; color: #b91c1c; } html:not([data-tema="escuro"]) .pz.hoje, html:not([data-tema="escuro"]) .pz.breve { background: #fef3c7; color: #92400e; } html:not([data-tema="escuro"]) .pz.ok { background: #dcfce7; color: #15803d; }
 .meta-corpo > .pz { display: inline-block; margin-top: 4px; }
 .ph-cab { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; } .ph-cab h2 { margin: 0; font-size: 18px; } .ph-cab small { color: var(--cor-texto-suave); } .ph-alerta { color: var(--cor-perigo); }
-.ph-lista { display: flex; flex-direction: column; gap: 12px; max-width: 980px; }
+.ph-lista { display: flex; flex-direction: column; gap: 12px; }
 .ph-proj { background: var(--cor-fundo-painel); border: 1px solid var(--cor-borda); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
 .ph-topo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .ph-nome { flex: 1; min-width: 153px; display: flex; flex-direction: column; } .ph-nome small { color: var(--cor-texto-suave); }
 .ph-data { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--cor-texto-suave); } .ph-data input { font-size: 11.5px; padding: 3px 6px; width: auto; }
 .ph-ritmo { margin: 0; font-size: 12px; color: var(--cor-texto-suave); }
 .ph-itens { display: flex; flex-direction: column; gap: 8px; } .ph-itens .pp-item-topo { flex-wrap: wrap; gap: 7px; }
-.ph-novo { margin-top: 14px; max-width: 980px; } .ph-form { display: grid; gap: 7px; margin-top: 7px; } .ph-linha { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+.ph-novo { margin-top: 14px; } .ph-form { display: grid; gap: 7px; margin-top: 7px; } .ph-linha { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
 
 /* ---- Rotinas: bloco de prospecção (v1.1) ---- */
 .pd-bloco { background: var(--cor-fundo-painel); border: 1px solid var(--cor-borda); border-left: 4px solid var(--cor-primaria); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 7px; }
@@ -1198,7 +1198,6 @@ html[data-tema="escuro"] { color-scheme: dark; } html:not([data-tema="escuro"]) 
 :root { --raio: 8px; --sombra: none; }
 body { font-size: 13px; line-height: 1.45; }
 .conteudo { padding: 18px 28px 40px; }
-.conteudo > section, .conteudo > header, .conteudo > .faixa-drive { max-width: 1040px; margin-left: auto; margin-right: auto; }
 .topo { margin-bottom: 16px; }
 .topo h1 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
 .card, .cartao-visao, .painel-grafico-funil, .fh-item, .fh-item.stat { box-shadow: none; border-radius: 8px; }
