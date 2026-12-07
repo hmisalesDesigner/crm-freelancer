@@ -108,12 +108,13 @@ function htmlTabela() {
 function paginaAtual() {
   const h = location.hash.replace(/^#\/?/, "");
   if (h.startsWith("cliente/")) return { nome: "cliente", id: decodeURIComponent(h.slice(8)) };
-  return { nome: h === "clientes" ? "clientes" : "tarefas" };
+  return { nome: h === "tarefas" ? "tarefas" : h === "clientes" ? "clientes" : "painel" };
 }
 function desenhar() {
   const pg = paginaAtual();
   document.querySelectorAll(".menu-item").forEach((b) => b.classList.toggle("ativo", b.dataset.pagina === (pg.nome === "cliente" ? "clientes" : pg.nome)));
-  if (pg.nome === "tarefas") desenharTarefas();
+  if (pg.nome === "painel") desenharPainel();
+  else if (pg.nome === "tarefas") desenharTarefas();
   else if (pg.nome === "clientes") desenharClientes();
   else desenharFicha(pg.id);
   }
@@ -248,6 +249,7 @@ function inicializarApp() {
   window.addEventListener("hashchange", () => { desenhar(); window.scrollTo(0, 0); });
   ligarEventos();
   ligarEventosClientes();
+  ligarEventosPainel();
   desenhar();
 }
 document.addEventListener("DOMContentLoaded", inicializarApp);

@@ -116,6 +116,23 @@ html[data-tema="claro"] .tabela select.sel-status { color: #37352f; }
 .modal-rodape .perigo:hover { background: color-mix(in srgb, var(--perigo) 12%, transparent); }
 .modal-rodape .nota { color: var(--suave); font-size: 12px; }
 
+/* painel */
+.painel-cab { padding: 36px 0 8px; }
+.painel-cab small { color: var(--suave); font-size: 13px; }
+.painel-cab h1 { font-size: 34px; font-weight: 700; letter-spacing: -.01em; margin: 2px 0 8px; }
+.frase-dia { color: var(--suave); margin: 0; padding-left: 10px; border-left: 2px solid var(--linha); max-width: 60ch; }
+.numeros { display: flex; flex-wrap: wrap; gap: 8px 48px; padding: 22px 0 14px; }
+.numero b { display: block; font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
+.numero span { color: var(--suave); font-size: 13px; }
+.numero b.atraso, .atraso { color: var(--perigo); }
+.painel-colunas { display: grid; grid-template-columns: 1.15fr 1fr; gap: 0 40px; align-items: start; }
+.painel-col { min-width: 0; }
+@media (max-width: 760px) { .painel-colunas { grid-template-columns: 1fr; } }
+.clicavel-txt { cursor: pointer; }
+.clicavel-txt:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cli-nome { max-width: 28%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mais-txt { margin: 4px 4px 0; font-size: 13px; }
+
 /* clientes */
 .rolagem-x { overflow-x: auto; }
 .tabela td.num, .tabela th.num { text-align: right; white-space: nowrap; }
