@@ -276,7 +276,7 @@ function tfLinha(d, ehFilha) {
 }
 function tfGrupo(titulo, lista, extra) {
   if (!lista.length) return "";
-  return `<section class="tf-grupo"><h4>${titulo} <small>${lista.length}</small>${extra || ""}</h4><ul class="tf-lista">${tfOrdenar(lista).map((d) => tfLinha(d)).join("")}</ul></section>`;
+  return `<section class="tf-grupo"><h4>${titulo.charAt(0).toUpperCase() + titulo.slice(1)} <small>${lista.length}</small>${extra || ""}</h4><ul class="tf-lista">${tfOrdenar(lista).map((d) => tfLinha(d)).join("")}</ul></section>`;
 }
 
 function tfContagens() {
@@ -350,7 +350,7 @@ function tfRender() {
   const alvo = document.getElementById("pagina-tarefas");
   if (!alvo || !alvo.dataset.pronto) return;
   const c = tfContagens();
-  const vistas = [["entrada", "📥", "Caixa de entrada", c.entrada], ["hoje", "📅", "Hoje", c.hoje], ["breve", "🗓", "Em breve", c.breve], ["aguardando", "⏳", "Aguardando retorno", c.aguardando], ["concluidas", "✅", "Concluídas", 0]];
+  const vistas = [["entrada", "📥", "Caixa de entrada", c.entrada], ["hoje", "📅", "Hoje", c.hoje], ["breve", "📆", "Em breve", c.breve], ["aguardando", "⏳", "Aguardando retorno", c.aguardando], ["concluidas", "✅", "Concluídas", 0]];
   const item = (v, ic, rot, n) => `<button class="tf-vista${TF.vista === v ? " ativa" : ""}" data-tf-vista="${escaparHtml(v)}"><span>${ic}</span><em>${escaparHtml(rot)}</em>${n ? `<b>${n}</b>` : ""}</button>`;
   const projetos = tfNomesProjetos();
   const etiquetas = Object.keys(c.etiquetas).sort();

@@ -49,7 +49,7 @@ function diarioHtmlDia(iso) {
   const porCat = {}; atv.forEach((d) => { const c = d.categoria || "Sem categoria"; porCat[c] = (porCat[c] || 0) + 1; });
   const fimDeSemana = dow === 0 || dow === 6;
   const vazio = !atv.length && !nota && !planejadas;
-  const nomeDia = dow === 0 ? "domingo" : dow === 6 ? "sábado" : DIARIO_DIAS[dow] + "-feira";
+  const nomeDia = dow === 0 ? "Domingo" : dow === 6 ? "Sábado" : DIARIO_DIAS[dow][0].toUpperCase() + DIARIO_DIAS[dow].slice(1) + "-feira";
   const cats = DIARIO_CATEGORIAS.map((c) => `<option value="${c}">${c}</option>`).join("");
   return `<article class="dr-dia${iso === hoje ? " hoje" : ""}${marca ? " " + marca : ""}${fimDeSemana && vazio ? " fim" : ""}" data-dia="${iso}">
     <header class="dr-cab">
@@ -61,8 +61,8 @@ function diarioHtmlDia(iso) {
       </div>
     </header>
     ${atv.length ? `<ul class="dr-lista">${atv.map((d) => `<li data-id="${d.id}"><span class="dr-txt">${escaparHtml(d.titulo)}</span>${seloCategoria(d.categoria)}<span class="dr-it"><button data-dr-edit="${d.id}" title="Editar" aria-label="Editar">✏️</button><button data-dr-del="${d.id}" title="Excluir" aria-label="Excluir">🗑</button></span></li>`).join("")}</ul>` : `<p class="dr-vazio">${fimDeSemana ? "Sem atividades." : "Nenhuma atividade registrada."}</p>`}
-    <div class="dr-add"><input data-dr-novo="${iso}" placeholder="Adicionar atividade feita neste dia…"><select data-dr-cat="${iso}">${cats}</select><button data-dr-add="${iso}">Adicionar</button></div>
-    <textarea class="dr-nota" data-dr-nota="${iso}" rows="1" placeholder="Anotação do dia (feriado, sem energia, reunião…)">${escaparHtml(nota)}</textarea>
+    <div class="dr-extra"><div class="dr-add"><input data-dr-novo="${iso}" placeholder="Adicionar atividade feita neste dia…"><select data-dr-cat="${iso}">${cats}</select><button data-dr-add="${iso}">Adicionar</button></div>
+    <textarea class="dr-nota" data-dr-nota="${iso}" rows="1" placeholder="Anotação do dia (feriado, sem energia…)">${escaparHtml(nota)}</textarea></div>
   </article>`;
 }
 
@@ -74,7 +74,7 @@ function diarioRender() {
   const total = dias.reduce((s, d) => s + diarioAtividades(d).length, 0);
   const foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.drNovo : "";
   alvo.innerHTML = `<div class="dr-topo">
-      <div class="dr-nav"><button data-dr-sem="-1" aria-label="Semana anterior">◀</button><button data-dr-sem="0">Hoje</button><button data-dr-sem="1" aria-label="Próxima semana">▶</button></div>
+      <div class="dr-nav"><button data-dr-sem="-1" aria-label="Semana anterior">‹</button><button data-dr-sem="0">Hoje</button><button data-dr-sem="1" aria-label="Próxima semana">›</button></div>
       <div class="dr-titulo"><h2>Semana ${diarioNumeroSemana(seg)}</h2><small>${formatarDataBR(seg).slice(0, 5)} a ${formatarDataBR(dias[6]).slice(0, 5)} · ${total} atividade${total === 1 ? "" : "s"} da Vespor</small></div>
       <button data-dr-semana="1" class="dr-copiar-sem">📋 Copiar semana</button>
     </div>

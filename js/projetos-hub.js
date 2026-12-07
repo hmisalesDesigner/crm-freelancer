@@ -50,7 +50,7 @@ function htmlProjetoHub(pj, i) {
   return `<article class="ph-proj" data-ph-pj="${pj.id}">
     <header class="ph-topo">
       <span class="icone-tile" style="--c:${cor}">📁</span>
-      <div class="ph-nome"><b>${escaparHtml(pj.nome)}</b><small>${escaparHtml(pj.cliente || "Sem cliente")} · ${prontos} de ${total} ${escaparHtml(rotuloItem(pj).toLowerCase())}${total === 1 ? "" : "s"} · ${pct}%${emFoco ? " · 🎯 em foco" : ""}</small></div>
+      <div class="ph-nome"><b>${escaparHtml(pj.nome)}</b><small>${escaparHtml(pj.cliente || "Sem cliente")} · ${prontos} de ${total} ${escaparHtml(rotuloItens(pj, total))} · ${pct}%${emFoco ? " · 🎯 em foco" : ""}</small></div>
       ${chipPrazoProjeto(pj)}
       <label class="ph-data" title="Prazo do projeto">Prazo<input type="date" data-ph-prazo="${pj.id}" value="${escaparHtml(pj.prazo || "")}"></label>
     </header>
@@ -77,7 +77,7 @@ function renderizarPaginaProjetos() {
   const lista = (ESTADO.projetosVideo || []).slice().sort((a, b) => (projetoCompleto(a) - projetoCompleto(b)) || (a.prazo || "9999").localeCompare(b.prazo || "9999"));
   const atrasados = lista.filter((p) => p.prazo && !projetoCompleto(p) && p.prazo < hojeISO()).length;
   const clientes = (ESTADO.clientes || []).map((c) => `<option value="${c.id}">${escaparHtml(c.nome)}</option>`).join("");
-  alvo.innerHTML = `<div class="ph-cab"><h2>Projetos</h2><small>${lista.length} projeto${lista.length === 1 ? "" : "s"}${atrasados ? ` · <b class="ph-alerta">${atrasados} com prazo vencido</b>` : ""} · ordenados pelo prazo</small></div>
+  alvo.innerHTML = `<div class="ph-cab"><small>${lista.length} projeto${lista.length === 1 ? "" : "s"}${atrasados ? ` · <b class="ph-alerta">${atrasados} com prazo vencido</b>` : ""} · ordenados pelo prazo</small></div>
     <div class="ph-lista">${lista.map(htmlProjetoHub).join("") || `<p class="card-sub">Nenhum projeto ainda.</p>`}</div>
     <details class="mais-opcoes ph-novo"><summary>+ Novo projeto</summary>
       <div class="ph-form">

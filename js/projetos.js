@@ -10,6 +10,7 @@ const ETAPAS_VIDEO = ["Roteiro", "Geração das locuções", "Tratamento dos áu
 const PP_ABERTOS = new Set(); // pastas de projeto abertas (sobrevive aos redesenhos)
 function etapasDe(pj) { return (pj.etapas && pj.etapas.length) ? pj.etapas : ETAPAS_VIDEO; }
 function rotuloItem(pj) { return pj.rotulo || "Módulo"; }
+function rotuloItens(pj, n) { const r = rotuloItem(pj).toLowerCase(); return n === 1 ? r : (r === "item" ? "itens" : r + "s"); }
 function itemCompleto(pj, m) { return etapasDe(pj).every((_, k) => (m.feitas || []).includes(k)); }
 function proximaEtapa(pj, m) { return etapasDe(pj).findIndex((_, k) => !(m.feitas || []).includes(k)); }
 function projetosDoCliente(cliente) { return (ESTADO.projetosVideo || []).filter((p) => p.clienteId === cliente.id || (!p.clienteId && nomesCorrespondemCliente(p.cliente, cliente.nome))); }
@@ -73,7 +74,7 @@ function htmlProjetosCliente(cliente) {
     const pct = total ? Math.round((prontos / total) * 100) : 0;
     const emFoco = projetoEmFoco() === pj;
     return `<details class="pasta-projeto" data-pp-id="${pj.id}" ${lista.length === 1 || PP_ABERTOS.has(pj.id) ? "open" : ""}>
-      <summary><span class="pp-icone">📁</span><b>${escaparHtml(pj.nome)}</b><small>${prontos}/${total} ${rotuloItem(pj).toLowerCase()}${total === 1 ? "" : "s"} prontos · ${pct}%</small>${emFoco ? `<span class="chip-mini">🎯 em foco</span>` : ""}</summary>
+      <summary><span class="pp-icone">📁</span><b>${escaparHtml(pj.nome)}</b><small>${prontos}/${total} ${rotuloItens(pj, total)} prontos · ${pct}%</small>${emFoco ? `<span class="chip-mini">🎯 em foco</span>` : ""}</summary>
       <div class="pp-corpo">
         <div class="barra-progresso"><div class="barra-progresso-interna" style="width:${pct}%"></div></div>
         ${pj.modulos.map((m) => {

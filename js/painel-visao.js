@@ -39,7 +39,7 @@ function renderizarProjetosPainel() {
       <span class="icone-tile" style="--c:${cor}">📁</span>
       <div class="meta-corpo">
         <div class="meta-topo"><b>${escaparHtml(pj.nome)}</b><span>${pct}%</span></div>
-        <small>${escaparHtml(pj.cliente || "")} · ${prontos} de ${total} ${escaparHtml(rotuloItem(pj).toLowerCase())}${total === 1 ? "" : "s"}</small>${chipPrazoProjeto(pj)}
+        <small>${escaparHtml(pj.cliente || "")} · ${prontos} de ${total} ${escaparHtml(rotuloItens(pj, total))}</small>${chipPrazoProjeto(pj)}
         <div class="barra-progresso"><div class="barra-progresso-interna" style="width:${pct}%;background:${cor}"></div></div>
       </div>
       <button class="circulo-mini" data-abrir-projeto="${pj.clienteId || ""}" title="Abrir o cliente" aria-label="Abrir o cliente">↗</button>
