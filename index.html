@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" href="icone-192.png">
 <script>
   // Versão do site: muda a cada publicação (e a cada clique em "Atualizar") para o navegador nunca reaproveitar arquivos antigos.
-  window.VERSAO_SITE = "1.4.0";
+  window.VERSAO_SITE = "1.5.1";
   (function () {
     // A versão dos arquivos é SEMPRE a da publicação. O "_v" do botão Atualizar só entra como sufixo,
     // senão um "_v" antigo preso na barra de endereço faria o site carregar para sempre os arquivos velhos.
@@ -23,7 +23,7 @@
 
     // Lista de scripts (em ordem de execução). O histórico de demandas (demandas-seed.js, ~200 KB) só é baixado
     // na primeira vez: depois que o histórico já foi importado ele não é mais necessário.
-    var arquivos = ["js/demandas-seed.js", "js/dados.js", "js/utilitarios.js", "js/calculadora.js", "js/clientes.js", "js/funil.js", "js/orcamentos.js", "js/prospeccao.js", "js/pagamentos.js", "js/tempo.js", "js/despesas.js", "js/demandas.js", "js/tarefas.js", "js/diario.js", "js/avaliacoes.js", "js/followup.js", "js/grafico.js", "js/lembretes.js", "js/exportar.js", "js/documentos.js", "js/contratos-modelos.js", "js/contratos.js", "js/cliente-extras.js", "js/projetos.js", "js/projetos-hub.js", "js/rotinas.js", "js/parceria.js", "js/relatorio.js", "js/ficha-cliente.js", "js/painel-cliente.js", "js/painel-entregas.js", "js/painel-visao.js", "js/painel-dia.js", "js/app.js", "js/login.js", "js/google-drive.js"];
+    var arquivos = ["js/demandas-seed.js", "js/dados.js", "js/utilitarios.js", "js/calculadora.js", "js/clientes.js", "js/funil.js", "js/orcamentos.js", "js/prospeccao.js", "js/pagamentos.js", "js/tempo.js", "js/despesas.js", "js/demandas.js", "js/tarefas.js", "js/diario.js", "js/avaliacoes.js", "js/followup.js", "js/grafico.js", "js/lembretes.js", "js/exportar.js", "js/documentos.js", "js/contratos-modelos.js", "js/contratos.js", "js/cliente-extras.js", "js/projetos.js", "js/projetos-hub.js", "js/rotinas.js", "js/parceria.js", "js/relatorio.js", "js/ficha-cliente.js", "js/painel-cliente.js", "js/calendario.js", "js/quadro.js", "js/painel-entregas.js", "js/painel-visao.js", "js/painel-dia.js", "js/app.js", "js/login.js", "js/google-drive.js"];
     var jaImportou = false;
     try { jaImportou = (localStorage.getItem("crm_freelancer_dados_v1") || "").indexOf('"demandasVespor":true') !== -1; } catch (e) {}
     if (jaImportou) arquivos.shift();
@@ -53,6 +53,8 @@
         <button class="menu-item ativo" data-pagina="painel">Painel</button>
         <button class="menu-item" data-pagina="clientes">Clientes</button>
         <button class="menu-item" data-pagina="tarefas">Tarefas</button>
+        <button class="menu-item" data-pagina="calendario">Calendário</button>
+        <button class="menu-item" data-pagina="quadro">Quadro</button>
         <button class="menu-item" data-pagina="diario">Diário</button>
         <button class="menu-item" data-pagina="projetos">Projetos</button>
         <button class="menu-item menu-sec" data-pagina="calculadora">Calculadora</button>
@@ -85,6 +87,7 @@
 
       <section id="pagina-painel" class="pagina ativa">
         <div class="hero" id="hero-painel"></div>
+        <div class="ws-cab" id="ws-painel"></div>
         <div class="faixa-hoje" id="faixa-hoje"></div>
 
         <div class="secao-dia" id="painel-entregas-sec">
@@ -205,6 +208,8 @@
       <section id="pagina-calculadora" class="pagina"></section>
       <section id="pagina-clientes" class="pagina"></section>
       <section id="pagina-tarefas" class="pagina"></section>
+      <section id="pagina-calendario" class="pagina"></section>
+      <section id="pagina-quadro" class="pagina"></section>
       <section id="pagina-diario" class="pagina"></section>
       <section id="pagina-projetos" class="pagina"></section>
       <section id="pagina-funil" class="pagina"></section>

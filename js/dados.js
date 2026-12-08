@@ -306,6 +306,22 @@ function normalizarDados(dados) {
     }
   }
   completo.rotinasHub2026 = true;
+  if (!dados.rotinaMotivacional2026) { // vídeo motivacional semanal da Vespor (exibido na sexta): quarta = criação, quinta = aprovação e lançamento nas TVs
+    const vp = completo.clientes.find((c) => /vespor/i.test(c.nome || ""));
+    const proximo = (dow) => { const dt = new Date(); while (dt.getDay() !== dow) dt.setDate(dt.getDate() + 1); return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`; };
+    const rot = (id, dow, titulo, categoria) => {
+      if (completo.demandas.some((d) => d.id === id)) return;
+      const data = proximo(dow);
+      completo.demandas.push({ id, cliente: "Vespor", clienteId: vp ? vp.id : undefined, titulo, data, planejadaPara: data, status: "fazer", categoria, prioridade: "media",
+        campanha: "Vídeo motivacional", etiquetas: ["motivacional"], recorrencia: { tipo: "semanal", intervalo: 1, dow } });
+    };
+    rot("rot-mot-qua-edicao", 3, "Vídeo motivacional da semana: decupagem e edição", "Vídeo/Áudio");
+    rot("rot-mot-qua-mensagem", 3, "Mensagem motivacional para leitura após o vídeo", "Arte");
+    rot("rot-mot-qui-finalizar", 4, "Finalizar e exportar o vídeo motivacional", "Vídeo/Áudio");
+    rot("rot-mot-qui-aprovacao", 4, "Enviar vídeo e mensagem para aprovação da Vanessa RH", "Suporte");
+    rot("rot-mot-qui-lancamento", 4, "Lançar o vídeo motivacional nas TVs de todas as filiais (Dropbox)", "Suporte");
+  }
+  completo.rotinaMotivacional2026 = true;
   if (!dados.petshopPreparacao2026) { // o trabalho com o petshop (iFood + Mercado Livre, por % do lucro) só começa em jan/2027: tarefas de preparação em dezembro
     const t = (n, data, titulo, detalhe) => ({ id: "pet-prep-" + n, cliente: "Petshop (preparação)", titulo, data, planejadaPara: data, status: "fazer", prioridade: "media", etiquetas: ["petshop"], detalhe });
     [t(1, "2026-12-14", "Definir por escrito o que é “lucro” e a minha parte (50%)", "Vendas − custo dos produtos − taxas da plataforma − frete − anúncios. Escrever em poucas linhas e guardar na aba Parceria do cliente."),
