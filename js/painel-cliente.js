@@ -6,7 +6,7 @@
  */
 
 let PAINEL_CLIENTE_ABERTO = null;
-let PC_ABA = "hoje";
+let PC_ABA = "resumo";
 
 function abrirPainelCliente(id) {
   const cliente = ESTADO.clientes.find((c) => c.id === id);
@@ -15,7 +15,7 @@ function abrirPainelCliente(id) {
   document.getElementById("pagina-cliente-detalhe").classList.add("ativa");
   document.querySelectorAll(".menu-item").forEach((m) => m.classList.remove("ativo"));
   document.getElementById("titulo-pagina").textContent = cliente.nome;
-  if (PAINEL_CLIENTE_ABERTO !== id) PC_ABA = "hoje";
+  if (PAINEL_CLIENTE_ABERTO !== id) PC_ABA = "resumo";
   PAINEL_CLIENTE_ABERTO = id;
   renderizarPainelCliente(id);
 }
@@ -83,8 +83,9 @@ function renderizarPainelCliente(id) {
     </div>
 
     <div class="abas-cli" role="tablist">
-      ${[["hoje", "Hoje"], ["atividades", "Atividades"], ["projetos", "Projetos"], ["parceria", "Parceria"], ["financeiro", "Financeiro"], ["documentos", "Documentos"], ["notas", "Notas"]].map(([k, r]) => `<button class="aba-btn${PC_ABA === k ? " ativa" : ""}" data-aba-btn="${k}" role="tab">${r}</button>`).join("")}
+      ${[["resumo", "Resumo"], ["hoje", "Hoje"], ["atividades", "Atividades"], ["projetos", "Projetos"], ["parceria", "Parceria"], ["financeiro", "Financeiro"], ["documentos", "Documentos"], ["notas", "Notas"]].map(([k, r]) => `<button class="aba-btn${PC_ABA === k ? " ativa" : ""}" data-aba-btn="${k}" role="tab">${r}</button>`).join("")}
     </div>
+    <div class="aba-cli ${PC_ABA === "resumo" ? "ativa" : ""}" data-aba="resumo">${htmlFichaCliente(cliente)}</div>
     <div class="aba-cli ${PC_ABA === "hoje" ? "ativa" : ""}" data-aba="hoje"><div id="pc-hoje-slot"></div></div>
     <div class="aba-cli ${PC_ABA === "financeiro" ? "ativa" : ""}" data-aba="financeiro">
     <div class="painel-grafico-funil" style="margin-bottom:16px;">
@@ -168,6 +169,7 @@ function renderizarPainelCliente(id) {
 
   if (totaisAval.total > 0) renderizarGraficoAvaliacoes("pc-grafico-avaliacoes", avaliacoes);
   renderizarGraficoFaturamentoCliente("pc-grafico-faturamento", cliente);
+  ligarFichaCliente(cliente, () => renderizarPainelCliente(id));
   ligarContratoCliente(cliente.id);
   ligarExtrasCliente(cliente.id);
   { const slot = document.getElementById("pc-hoje-slot"), mod = document.getElementById("hoje-modelo");

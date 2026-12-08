@@ -93,3 +93,35 @@ html[data-tema="claro"] .selo.cat-impresso { background: #f3e8ff; color: #6b21a8
 
 .pp-bloco { margin: 14px 0 6px; font-family: "Syne", "Inter", sans-serif; font-size: 13px; font-weight: 700; color: var(--cor-primaria); }
 .pp-bloco small { color: var(--cor-texto-suave); font-weight: 400; font-family: "Inter", sans-serif; margin-left: 6px; }
+
+/* ---------- Ficha do cliente (aba Resumo) ---------- */
+.fc-grade { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 28px; }
+.fc-col { min-width: 0; }
+.fc-cab { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.fc-foto { width: 64px; height: 64px; border-radius: 16px; object-fit: cover; flex: none; }
+.fc-inicial { display: grid; place-items: center; background: var(--cor-fundo-painel); border: 1px solid var(--cor-borda); font-family: "Syne", sans-serif; font-weight: 800; font-size: 1.6rem; color: var(--cor-primaria); }
+.fc-nome { margin: 0 0 6px; font-family: "Syne", sans-serif; font-size: 1.25rem; line-height: 1.15; }
+.fc-linha { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--cor-borda); font-size: .9rem; }
+.fc-linha > span { color: var(--cor-texto-suave); flex: none; }
+.fc-linha > b { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.fc-in { background: transparent; border: 0; border-radius: 6px; padding: 3px 6px; text-align: right; color: var(--cor-texto); font: inherit; font-weight: 600; min-width: 0; flex: 1; }
+.fc-in:hover, .fc-in:focus { background: var(--cor-fundo-painel); outline: 1px solid var(--cor-borda); }
+.fc-tit { margin: 0 0 10px; font-family: "Syne", sans-serif; font-size: 1rem; display: flex; align-items: baseline; gap: 10px; }
+.fc-tit small { font-family: inherit; font-weight: 500; color: var(--cor-primaria); font-size: .78rem; }
+.fc-lista { list-style: none; margin: 0 0 10px; padding: 0; }
+.fc-lista li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--cor-borda); font-size: .9rem; }
+.fc-lista li label { display: flex; align-items: center; gap: 9px; cursor: pointer; flex: 1; }
+.fc-lista li.feito span { color: var(--cor-texto-suave); text-decoration: line-through; }
+.fc-lista small { color: var(--cor-texto-suave); white-space: nowrap; }
+.fc-val { font-weight: 700; margin-left: auto; }
+.fc-atraso { color: var(--cor-perigo) !important; }
+.fc-vazio { color: var(--cor-texto-suave); font-size: .85rem; }
+.fc-x { background: none; border: 0; color: var(--cor-texto-suave); cursor: pointer; padding: 2px 6px; opacity: .6; }
+.fc-x:hover { opacity: 1; color: var(--cor-perigo); }
+.fc-add { display: flex; gap: 6px; margin-bottom: 8px; }
+.fc-add input { flex: 1; min-width: 0; }
+.fc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 900px) { .fc-grade { grid-template-columns: 1fr; gap: 22px; } }
+.fc-in[type="date"] { color-scheme: dark; }
+html[data-tema="claro"] .fc-in[type="date"] { color-scheme: light; }
+@media (max-width: 700px) { #pagina-cliente-detalhe .cards-resumo { grid-template-columns: 1fr 1fr !important; } }
