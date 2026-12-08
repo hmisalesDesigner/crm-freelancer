@@ -382,6 +382,11 @@ function normalizarDados(dados) {
     if (pa) pa.nome = "PetShop AgroTech";
   }
   completo.nomePetshop2026 = true;
+  if (!dados.nomePetshopTarefas2026) { // as tarefas de preparação mostravam "Petshop (preparação)": passam a usar o nome do cliente
+    const pa = completo.clientes.find((c) => c.id === "cli-pasta-petshop-agro-tech");
+    if (pa) completo.demandas.forEach((d) => { if (d.clienteId === pa.id && /^petshop/i.test(d.cliente || "")) d.cliente = pa.nome; });
+  }
+  completo.nomePetshopTarefas2026 = true;
   // migração: etapas renomeadas ("Em andamento" -> "Ativos", "Entregue" -> "Inativos")
   completo.clientes.forEach((c) => {
     if (c.etapaFunil === "Em andamento") c.etapaFunil = "Ativos";
