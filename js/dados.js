@@ -387,6 +387,26 @@ function normalizarDados(dados) {
     if (pa) completo.demandas.forEach((d) => { if (d.clienteId === pa.id && /^petshop/i.test(d.cliente || "")) d.cliente = pa.nome; });
   }
   completo.nomePetshopTarefas2026 = true;
+  if (!dados.emFoco2026) { // 20/12/2026: bloco "Em foco" do Painel. Tutorial Pix em 3 vídeos (gravação espera o Lucas, volta 05/01/2027), vídeo de ano novo e módulo 10 do Vedex como foco da Jornada
+    const vp = completo.clientes.find((c) => /vespor/i.test(c.nome || ""));
+    const pro = completo.projetosVideo.find((p) => p.id === "pj-vespor-pro");
+    const pix = pro && pro.modulos.find((m) => m.id === "vpro-pix");
+    if (pro && pix && !(pix.feitas || []).length && !pro.modulos.some((m) => m.id === "vpro-pix-1")) {
+      const i = pro.modulos.indexOf(pix);
+      pro.modulos.splice(i, 1, ...[["vpro-pix-1", "Vídeo 1: frete e boleto"], ["vpro-pix-2", "Vídeo 2: pagamento com Pix"], ["vpro-pix-3", "Vídeo 3: cancelar a cobrança Pix"]].map(([id, nome]) => ({ id, nome, feitas: [0] }))); // roteiros finalizados em 14/12
+      pro.ativoId = "vpro-pix-1";
+    }
+    if (pro && !pro.bloqueios) pro.bloqueios = [{ etapa: "Gravar a tela (usuário de teste)", motivo: "Lucas (Venda-Direta) volta em 05/01/2027. Enquanto isso, falar com Rodrigo ou Matheus Felipe", ate: "2027-01-05" }];
+    if (!completo.projetosVideo.some((p) => p.id === "pj-ano-novo")) {
+      completo.projetosVideo.push({ id: "pj-ano-novo", nome: "Vídeo de Ano Novo", cliente: "Vespor", clienteId: vp ? vp.id : undefined, rotulo: "Vídeo",
+        etapas: ["Alinhar o material com o Renato (Comercial)", "Decupagem", "Edição", "Mensagem para leitura", "Aprovação (Vanessa RH)", "Lançar nas TVs das filiais"],
+        modulos: [{ id: "ano-novo-1", nome: "Vídeo de ano novo (sugestão do Renato, Comercial)", feitas: [] }], ativoId: "ano-novo-1" });
+    }
+    const jor = completo.projetosVideo.find((p) => p.id === "pj-treinamento-vespor");
+    const m10 = jor && jor.modulos.find((m) => /^Módulo 10\b/.test(m.nome || ""));
+    if (m10) jor.ativoId = m10.id;
+  }
+  completo.emFoco2026 = true;
   // migração: etapas renomeadas ("Em andamento" -> "Ativos", "Entregue" -> "Inativos")
   completo.clientes.forEach((c) => {
     if (c.etapaFunil === "Em andamento") c.etapaFunil = "Ativos";
