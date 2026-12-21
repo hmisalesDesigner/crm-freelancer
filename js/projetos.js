@@ -21,7 +21,7 @@ function concluirEtapaModulo(pjId, modId, idx) {
     const pj = e.projetosVideo.find((p) => p.id === pjId); const m = pj && pj.modulos.find((x) => x.id === modId);
     if (!m || (m.feitas || []).includes(idx)) return;
     m.feitas = (m.feitas || []).concat(idx);
-    e.demandas.push({ id: gerarId(), cliente: pj.cliente, clienteId: pj.clienteId, titulo: `${m.nome} — ${etapasDe(pj)[idx]}`, data: hojeISO(), planejadaPara: hojeISO(), status: "concluida", categoria: "Vídeo/Áudio", campanha: pj.nome, estimativaMin: pj.estimativaEtapaMin || 60 });
+    e.demandas.push({ id: gerarId(), cliente: pj.cliente, clienteId: pj.clienteId, titulo: `${m.nome} — ${etapasDe(pj)[idx]}`, data: hojeISO(), planejadaPara: hojeISO(), status: "concluida", categoria: "Vídeo/Áudio", campanha: pj.nome, estimativaMin: pj.estimativaEtapaMin || 60, solicitante: pj.solicitante });
     if (itemCompleto(pj, m)) { // item pronto: fecha a demanda dele (se existir) e passa para o próximo
       const dem = e.demandas.find((d) => d.id === m.id); if (dem && dem.status !== "concluida") concluirDemanda(dem);
       const prox = pj.modulos.find((x) => !itemCompleto(pj, x));

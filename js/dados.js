@@ -407,6 +407,21 @@ function normalizarDados(dados) {
     if (m10) jor.ativoId = m10.id;
   }
   completo.emFoco2026 = true;
+  if (!dados.solicitantes2026) { // 21/12/2026: quem pediu (Comercial, Venda Direta, RH) e o pedido de sexta 17h30 que cai na segunda
+    const quem = { "pj-treinamento-vespor": "Comercial", "pj-vespor-pro": "Venda Direta", "pj-ano-novo": "Comercial" };
+    completo.projetosVideo.forEach((pj) => { if (quem[pj.id] && !pj.solicitante) pj.solicitante = quem[pj.id]; });
+    completo.demandas.forEach((d) => {
+      if (d.solicitante) return;
+      const pj = completo.projetosVideo.find((p) => p.modulos.some((m) => m.id === d.id) || p.nome === d.campanha);
+      if (pj && pj.solicitante) d.solicitante = pj.solicitante;
+      else if (/sipat|motivacional|vanessa|\bRH\b/i.test((d.titulo || "") + " " + (d.campanha || ""))) d.solicitante = "RH";
+    });
+    const vp = completo.clientes.find((c) => /vespor/i.test(c.nome || ""));
+    if (!completo.demandas.some((d) => d.id === "dem-tv-frases-2112")) {
+      completo.demandas.push({ id: "dem-tv-frases-2112", cliente: "Vespor", clienteId: vp ? vp.id : undefined, titulo: "Arte para as TVs das filiais: novas frases motivacionais", data: "2026-12-21", planejadaPara: "2026-12-21", status: "fazer", categoria: "Arte", prioridade: "alta", solicitante: "RH", recebidaEm: "2026-12-18T17:30", criadaEm: "2026-12-18" });
+    }
+  }
+  completo.solicitantes2026 = true;
   // migração: etapas renomeadas ("Em andamento" -> "Ativos", "Entregue" -> "Inativos")
   completo.clientes.forEach((c) => {
     if (c.etapaFunil === "Em andamento") c.etapaFunil = "Ativos";
