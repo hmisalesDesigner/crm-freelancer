@@ -95,8 +95,7 @@ function renderizarGradeSemana() {
 
 function renderizarVisaoPainel() {
   renderizarHeroPainel();
-  if (typeof renderizarEmFoco === "function") renderizarEmFoco();
-  if (typeof renderizarEntregasHoje === "function") { ligarEntregasHoje(); renderizarEntregasHoje(); }
+  if (typeof renderizarAgendaDia === "function") renderizarAgendaDia();
   renderizarProjetosPainel();
   renderizarGradeSemana();
 }
