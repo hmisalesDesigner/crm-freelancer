@@ -119,7 +119,36 @@ function carregarDados() {
   }
 }
 
+/**
+ * Proteção contra aba antiga: se outra aba abriu uma versão mais nova do site, esta aba para de salvar
+ * (senão ela sobrescreveria os dados novos com a cópia velha que tem na memória) e pede para recarregar.
+ */
+const CHAVE_VERSAO_ABERTA = "crm_freelancer_versao_aberta";
+function compararVersoes(a, b) { const x = String(a || "0").split(".").map(Number), y = String(b || "0").split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); } return 0; }
+function abaDesatualizada() { try { return compararVersoes(localStorage.getItem(CHAVE_VERSAO_ABERTA), window.VERSAO_SITE) > 0; } catch { return false; } }
+function avisarAbaDesatualizada(texto) {
+  if (document.getElementById("aviso-aba-velha")) return;
+  const d = document.createElement("div");
+  d.id = "aviso-aba-velha";
+  d.setAttribute("role", "alert");
+  d.style.cssText = "position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:9999;background:#d9415f;color:#fff;padding:12px 18px;border-radius:14px;font:600 14px system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;gap:12px;align-items:center";
+  d.innerHTML = `<span>${texto}</span><button style="border:0;border-radius:10px;padding:7px 12px;font:inherit;cursor:pointer" onclick="location.reload()">Recarregar</button>`;
+  document.body.appendChild(d);
+}
+try { if (!abaDesatualizada()) localStorage.setItem(CHAVE_VERSAO_ABERTA, window.VERSAO_SITE || "0"); } catch {}
+// outra aba salvou: traz os dados dela para esta, para nenhuma das duas apagar o trabalho da outra
+window.addEventListener("storage", (ev) => {
+  if (ev.key === CHAVE_VERSAO_ABERTA && abaDesatualizada()) return avisarAbaDesatualizada("O CRM foi atualizado em outra aba. Recarregue esta página para continuar sem perder nada.");
+  if (ev.key !== CHAVE_DADOS || !ev.newValue) return;
+  try {
+    ESTADO = normalizarDados(JSON.parse(ev.newValue));
+    const ativa = document.querySelector(".pagina.ativa");
+    if (ativa && typeof irParaPagina === "function") irParaPagina(ativa.id.replace("pagina-", ""));
+  } catch (e) { console.error(e); }
+});
+
 function salvarDados(dados) {
+  if (abaDesatualizada()) { avisarAbaDesatualizada("Esta aba está com uma versão antiga do CRM e não vai salvar. Recarregue a página."); return false; }
   try {
     localStorage.setItem(CHAVE_DADOS, JSON.stringify(dados));
     atualizarStatusSalvamento("💾 Dados salvos localmente — " + new Date().toLocaleTimeString("pt-BR"));

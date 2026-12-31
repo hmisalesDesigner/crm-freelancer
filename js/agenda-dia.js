@@ -114,7 +114,7 @@ function linhaAgenda(it, n, corte) {
 
 function htmlSemanaAgenda() {
   const hoje = hojeISO(), meta = metaDoDia();
-  const dt = new Date(hoje + "T12:00:00"), dow = (dt.getDay() + 6) % 7; // segunda = 0
+  const dt = new Date(hoje + "T12:00:00"), dow = dt.getDay(); // a semana começa no domingo
   const nomes = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
   const dias = [];
   for (let i = 0; i < 7; i++) dias.push(somarDiasISO(hoje, i - dow));
