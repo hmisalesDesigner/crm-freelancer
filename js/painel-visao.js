@@ -64,7 +64,7 @@ const CAPAS_PAINEL = {
 function capaPainelCss() {
   const c = (ESTADO.configuracoes || {}).capaPainel || { preset: "auto" };
   // no tema vidro a folhagem verde não combina: a capa automática vira "Grafite"
-  if (!c.img && (c.preset === "auto" || !CAPAS_PAINEL[c.preset]) && (ESTADO.configuracoes || {}).tema === "vidro") return CAPAS_PAINEL.grafite.css;
+  if (!c.img && (c.preset === "auto" || !CAPAS_PAINEL[c.preset]) && temaAtual() === "vidro") return CAPAS_PAINEL.grafite.css;
   if (!c.img && (c.preset === "auto" || !CAPAS_PAINEL[c.preset])) return `url("data:image/svg+xml,${encodeURIComponent(svgCapaPeriodo(periodoAtual()))}") center / cover no-repeat, #12302a`;
   if (c.img) return `url("${String(c.img).replace(/"/g, "%22")}") center / cover no-repeat, #222`;
   return (CAPAS_PAINEL[c.preset] || CAPAS_PAINEL.solarpunk).css;

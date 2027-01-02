@@ -348,7 +348,7 @@ function aplicarTema(tema) {
 }
 
 function inicializarApp() {
-  aplicarTema(ESTADO.configuracoes.tema || "escuro");
+  aplicarTema(temaAtual());
   if (typeof aplicarIconesMenu === "function") aplicarIconesMenu();
 
   document.querySelectorAll(".menu-item[data-pagina]").forEach((item) => {
@@ -363,8 +363,9 @@ function inicializarApp() {
 
   document.getElementById("btn-sair").addEventListener("click", sairDoSite);
   document.getElementById("btn-tema").addEventListener("click", () => {
-    const ordem = ["escuro", "vidro", "claro"], atual = ESTADO.configuracoes.tema || "escuro";
+    const ordem = ["escuro", "vidro", "claro"], atual = temaAtual();
     const novoTema = ordem[(ordem.indexOf(atual) + 1) % ordem.length];
+    guardarTema(novoTema);
     atualizarEstado((estado) => { estado.configuracoes.tema = novoTema; });
     aplicarTema(novoTema);
     if (typeof renderizarHeroPainel === "function" && document.getElementById("pagina-painel")?.classList.contains("ativa")) renderizarHeroPainel();

@@ -206,6 +206,11 @@ function importarBackupJSON(arquivo) {
   });
 }
 
+/** Tema visual é preferência deste navegador: fica numa chave própria, que sincronização do Drive ou outra aba não sobrescreve. */
+const CHAVE_TEMA = "crm_freelancer_tema";
+function temaAtual() { try { return localStorage.getItem(CHAVE_TEMA) || ((typeof ESTADO !== "undefined" && ESTADO.configuracoes) || {}).tema || "escuro"; } catch { return "escuro"; } }
+function guardarTema(t) { try { localStorage.setItem(CHAVE_TEMA, t); } catch {} }
+
 // Estado global em memória, carregado uma vez e mantido em sincronia com o localStorage
 let ESTADO = carregarDados();
 
