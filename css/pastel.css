@@ -556,3 +556,12 @@ html[data-estilo="vidro"] .cal-cel.vazia { background: transparent; border-color
 /* tabelas e formulários soltos ganham leve separação */
 html[data-estilo="vidro"] table th { color: var(--cor-texto-suave); }
 html[data-estilo="vidro"] tbody tr:hover { background: rgba(255, 255, 255, .03); }
+
+/* Projetos no vidro: volta ao laranja de antes, que deixa a etapa atual fácil de achar */
+html[data-estilo="vidro"]:has(#pagina-projetos.ativa) { --cor-primaria: #ff9d2e; --cor-destaque: #ff9d2e; --cor-primaria-clara: rgba(255, 157, 46, .14); --acento-borda: rgba(255, 157, 46, .45); --cor-texto-sobre-primaria: #1c1203; }
+html[data-estilo="vidro"] #pagina-projetos .botao:not(.secundario):not(.perigo) { background: #ff9d2e; color: #1c1203; border-color: #ff9d2e; }
+/* etapas (em Projetos, na ficha do cliente e no Painel): feita = verde, atual = laranja, próximas = cinza */
+html[data-estilo="vidro"] .passo { background: rgba(255, 255, 255, .04); }
+html[data-estilo="vidro"] .passo.feito { background: rgba(34, 197, 94, .12); color: #d9f5e3; }
+html[data-estilo="vidro"] .passo.atual { border-color: #ff9d2e; background: rgba(255, 157, 46, .12); color: #fff; }
+html[data-estilo="vidro"] .passo.atual i { background: #ff9d2e; color: #1c1203; }
