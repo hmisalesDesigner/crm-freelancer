@@ -69,6 +69,11 @@ function capaPainelCss() {
   if (c.img) return `url("${String(c.img).replace(/"/g, "%22")}") center / cover no-repeat, #222`;
   return (CAPAS_PAINEL[c.preset] || CAPAS_PAINEL.solarpunk).css;
 }
+/** Sem foto própria (capa automática ou Grafite), o fundo do tema vidro ganha o brilho do tom de cada aba. */
+function marcarCapaAutomatica() {
+  const c = (ESTADO.configuracoes || {}).capaPainel || { preset: "auto" };
+  document.documentElement.toggleAttribute("data-capa-auto", !c.img && (c.preset === "auto" || c.preset === "grafite" || !CAPAS_PAINEL[c.preset]));
+}
 function salvarCapaPainel(valor) { atualizarEstado((e) => { e.configuracoes.capaPainel = valor; }); renderizarHeroPainel(); }
 /** Reduz a imagem enviada (até 1800 px de largura, JPEG) para não pesar nos dados salvos. */
 function lerImagemCapa(arquivo) {
@@ -120,6 +125,7 @@ function renderizarHeroPainel() {
     </div>`;
   alvo.style.setProperty("--capa", capaPainelCss());
   document.documentElement.style.setProperty("--capa-fundo", capaPainelCss());
+  marcarCapaAutomatica();
   if (!alvo.dataset.ligado) {
     alvo.dataset.ligado = "1";
     setInterval(() => { const pg = document.getElementById("pagina-painel"); if (pg && pg.classList.contains("ativa")) renderizarHeroPainel(); }, 10 * 60 * 1000);

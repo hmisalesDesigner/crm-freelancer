@@ -343,6 +343,7 @@ function aplicarTema(tema) {
   h.setAttribute("data-tema", tema === "claro" ? "claro" : "escuro");
   if (tema === "vidro") h.setAttribute("data-estilo", "vidro"); else h.removeAttribute("data-estilo");
   if (typeof capaPainelCss === "function") h.style.setProperty("--capa-fundo", capaPainelCss());
+  if (typeof marcarCapaAutomatica === "function") marcarCapaAutomatica();
   document.getElementById("btn-tema").textContent = { escuro: "Tema escuro", claro: "Tema claro", vidro: "Tema vidro" }[tema] || "Tema escuro";
 }
 

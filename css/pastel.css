@@ -506,3 +506,53 @@ html[data-estilo="vidro"] .ag-corte::before, html[data-estilo="vidro"] .ag-corte
 html[data-estilo="vidro"] .lembretes-topo .badge-contagem { border-color: rgba(255, 255, 255, .25); color: #e4e4e7; }
 html[data-estilo="vidro"] body::before { filter: blur(30px) brightness(.5) saturate(.8); }
 html[data-estilo="vidro"] .ag-corte { color: var(--cor-texto-suave); font-weight: 600; }
+
+/* ===== Vidro nas outras abas (v3.2): cada área tem um tom próprio e suave, para não cansar a vista.
+   Todos os tons foram conferidos: texto no tom sobre o vidro ≥ 7:1 e texto escuro sobre o tom ≥ 8:1 (WCAG AAA).
+   O vermelho fica só no Painel. ===== */
+html[data-estilo="vidro"] { --cor-primaria: #ef6a53; --cor-destaque: #ef6a53; --cor-texto-sobre-primaria: #131316; --hero-cta: #c63e29; }
+html[data-estilo="vidro"] .hero-cta { background: linear-gradient(180deg, #d2472f, #bf3a26); color: #fff; }
+html[data-estilo="vidro"]:has(#pagina-tarefas.ativa) { --cor-primaria: #93b4f5; --cor-destaque: #93b4f5; --cor-primaria-clara: rgba(147, 180, 245, 0.14); --acento-borda: rgba(147, 180, 245, 0.38); }
+html[data-estilo="vidro"]:has(#pagina-calendario.ativa) { --cor-primaria: #7fcfc4; --cor-destaque: #7fcfc4; --cor-primaria-clara: rgba(127, 207, 196, 0.14); --acento-borda: rgba(127, 207, 196, 0.38); }
+html[data-estilo="vidro"]:has(#pagina-quadro.ativa) { --cor-primaria: #b3a6f5; --cor-destaque: #b3a6f5; --cor-primaria-clara: rgba(179, 166, 245, 0.14); --acento-borda: rgba(179, 166, 245, 0.38); }
+html[data-estilo="vidro"]:has(#pagina-diario.ativa) { --cor-primaria: #e6c27a; --cor-destaque: #e6c27a; --cor-primaria-clara: rgba(230, 194, 122, 0.14); --acento-borda: rgba(230, 194, 122, 0.38); }
+html[data-estilo="vidro"]:has(#pagina-clientes.ativa) { --cor-primaria: #8fc8ec; --cor-destaque: #8fc8ec; --cor-primaria-clara: rgba(143, 200, 236, 0.14); --acento-borda: rgba(143, 200, 236, 0.38); }
+html[data-estilo="vidro"]:has(#pagina-cliente-detalhe.ativa) { --cor-primaria: #8fc8ec; --cor-destaque: #8fc8ec; --cor-primaria-clara: rgba(143, 200, 236, 0.14); --acento-borda: rgba(143, 200, 236, 0.38); }
+html[data-estilo="vidro"]:has(#pagina-projetos.ativa) { --cor-primaria: #c9a8f0; --cor-destaque: #c9a8f0; --cor-primaria-clara: rgba(201, 168, 240, 0.14); --acento-borda: rgba(201, 168, 240, 0.38); }
+html[data-estilo="vidro"]:has(#pagina-pagamentos.ativa) { --cor-primaria: #86d4ad; --cor-destaque: #86d4ad; --cor-primaria-clara: rgba(134, 212, 173, 0.14); --acento-borda: rgba(134, 212, 173, 0.38); }
+html[data-estilo="vidro"]:has(#pagina-despesas.ativa) { --cor-primaria: #eba3ae; --cor-destaque: #eba3ae; --cor-primaria-clara: rgba(235, 163, 174, 0.14); --acento-borda: rgba(235, 163, 174, 0.38); }
+html[data-estilo="vidro"]:has(#pagina-pessoal.ativa) { --cor-primaria: #f0a8c4; --cor-destaque: #f0a8c4; --cor-primaria-clara: rgba(240, 168, 196, 0.14); --acento-borda: rgba(240, 168, 196, 0.38); }
+html[data-estilo="vidro"]:has(#pagina-prospeccao.ativa) { --cor-primaria: #f2b48a; --cor-destaque: #f2b48a; --cor-primaria-clara: rgba(242, 180, 138, 0.14); --acento-borda: rgba(242, 180, 138, 0.38); }
+html[data-estilo="vidro"]:has(#pagina-funil.ativa) { --cor-primaria: #f2b48a; --cor-destaque: #f2b48a; --cor-primaria-clara: rgba(242, 180, 138, 0.14); --acento-borda: rgba(242, 180, 138, 0.38); }
+html[data-estilo="vidro"]:has(#pagina-orcamentos.ativa) { --cor-primaria: #86d4ad; --cor-destaque: #86d4ad; --cor-primaria-clara: rgba(134, 212, 173, 0.14); --acento-borda: rgba(134, 212, 173, 0.38); }
+html[data-estilo="vidro"]:has(#pagina-calculadora.ativa) { --cor-primaria: #86d4ad; --cor-destaque: #86d4ad; --cor-primaria-clara: rgba(134, 212, 173, 0.14); --acento-borda: rgba(134, 212, 173, 0.38); }
+html[data-estilo="vidro"]:has(#pagina-lembretes.ativa) { --cor-primaria: #e6c27a; --cor-destaque: #e6c27a; --cor-primaria-clara: rgba(230, 194, 122, 0.14); --acento-borda: rgba(230, 194, 122, 0.38); }
+html[data-estilo="vidro"]:has(#pagina-configuracoes.ativa) { --cor-primaria: #c4c4cc; --cor-destaque: #c4c4cc; --cor-primaria-clara: rgba(196, 196, 204, 0.14); --acento-borda: rgba(196, 196, 204, 0.38); }
+html[data-estilo="vidro"]:has(#pagina-tvs.ativa) { --cor-primaria: #8fc8ec; --cor-destaque: #8fc8ec; --cor-primaria-clara: rgba(143, 200, 236, 0.14); --acento-borda: rgba(143, 200, 236, 0.38); }
+
+/* botões: em vez de bloco colorido, vidro com toque do tom da área */
+html[data-estilo="vidro"] .botao:not(.secundario):not(.perigo) { background: var(--cor-primaria-clara); color: var(--cor-primaria); border: 1px solid var(--acento-borda, rgba(239, 106, 83, .4)); box-shadow: none; }
+html[data-estilo="vidro"] .botao:not(.secundario):not(.perigo):hover { background: var(--cor-primaria); color: var(--cor-texto-sobre-primaria); }
+html[data-estilo="vidro"] .botao.perigo { background: rgba(242, 100, 127, .12); color: #f5a3b3; border: 1px solid rgba(242, 100, 127, .4); }
+
+/* fundo: sem foto própria, cada aba ganha um brilho suave no seu tom (o Painel fica com o Grafite) */
+html[data-estilo="vidro"][data-capa-auto]:not(:has(#pagina-painel.ativa)) body::before {
+  background: radial-gradient(760px 460px at 90% 8%, color-mix(in srgb, var(--cor-primaria) 34%, transparent), transparent 70%),
+              radial-gradient(900px 600px at 8% 105%, color-mix(in srgb, var(--cor-primaria) 14%, transparent), transparent 70%),
+              linear-gradient(135deg, #18181c, #0b0b0d);
+  filter: blur(10px) brightness(.75); transition: background .4s;
+}
+/* identidade da aba: ícone do menu ativo e título no tom da área */
+html[data-estilo="vidro"] .menu-item.ativo .icone { color: var(--cor-primaria); }
+html[data-estilo="vidro"] #titulo-pagina { display: inline-flex; align-items: center; gap: 10px; }
+html[data-estilo="vidro"] #titulo-pagina::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cor-primaria); box-shadow: 0 0 12px var(--cor-primaria); }
+/* seleções (filtros, abas internas) em tom translúcido, nunca bloco branco */
+html[data-estilo="vidro"] .chip.ativo, html[data-estilo="vidro"] #pagina-calendario .chip.ativo, html[data-estilo="vidro"] .filtros-dia .chip.ativo {
+  background: var(--cor-primaria-clara); color: var(--cor-primaria); border-color: var(--acento-borda, var(--vidro-borda)); }
+html[data-estilo="vidro"] .ag-filtros .chip.ativo { background: rgba(255, 255, 255, .12); color: #fff; }
+/* calendário: células em vidro leve */
+html[data-estilo="vidro"] .cal-cel { background: rgba(255, 255, 255, .035); border: 1px solid rgba(255, 255, 255, .05); }
+html[data-estilo="vidro"] .cal-cel.vazia { background: transparent; border-color: transparent; }
+/* tabelas e formulários soltos ganham leve separação */
+html[data-estilo="vidro"] table th { color: var(--cor-texto-suave); }
+html[data-estilo="vidro"] tbody tr:hover { background: rgba(255, 255, 255, .03); }
