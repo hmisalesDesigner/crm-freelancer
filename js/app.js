@@ -337,9 +337,13 @@ async function copiarLinkBriefing() {
   }
 }
 
+/** Temas: "escuro", "claro" e "vidro" (escuro com painéis de vidro sobre a capa desfocada e um só tom de destaque). */
 function aplicarTema(tema) {
-  document.documentElement.setAttribute("data-tema", tema);
-  document.getElementById("btn-tema").textContent = tema === "escuro" ? "Tema escuro" : "Tema claro";
+  const h = document.documentElement;
+  h.setAttribute("data-tema", tema === "claro" ? "claro" : "escuro");
+  if (tema === "vidro") h.setAttribute("data-estilo", "vidro"); else h.removeAttribute("data-estilo");
+  if (typeof capaPainelCss === "function") h.style.setProperty("--capa-fundo", capaPainelCss());
+  document.getElementById("btn-tema").textContent = { escuro: "Tema escuro", claro: "Tema claro", vidro: "Tema vidro" }[tema] || "Tema escuro";
 }
 
 function inicializarApp() {
@@ -358,9 +362,11 @@ function inicializarApp() {
 
   document.getElementById("btn-sair").addEventListener("click", sairDoSite);
   document.getElementById("btn-tema").addEventListener("click", () => {
-    const novoTema = ESTADO.configuracoes.tema === "escuro" ? "claro" : "escuro";
+    const ordem = ["escuro", "vidro", "claro"], atual = ESTADO.configuracoes.tema || "escuro";
+    const novoTema = ordem[(ordem.indexOf(atual) + 1) % ordem.length];
     atualizarEstado((estado) => { estado.configuracoes.tema = novoTema; });
     aplicarTema(novoTema);
+    if (typeof renderizarHeroPainel === "function" && document.getElementById("pagina-painel")?.classList.contains("ativa")) renderizarHeroPainel();
   });
 
   const selo = document.getElementById("versao-site");

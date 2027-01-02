@@ -416,3 +416,93 @@ body { font-family: "Plus Jakarta Sans", "Inter", -apple-system, "Segoe UI", san
 .as-ordem li > span { grid-column: 3; grid-row: 1 / 3; font-size: .78rem; color: var(--cor-texto-suave); }
 .as-ordem li.fora { opacity: .6; } .as-ordem li.fora::before { background: var(--areia); color: var(--areia-t); }
 .as-aviso { margin: 12px 0 0; font-size: .85rem; padding: 10px 12px; border-radius: 10px; background: var(--areia); color: var(--cor-texto); }
+
+/* ======================================================================
+   Tema VIDRO (v3.1): escuro, painéis de vidro sobre a capa desfocada,
+   tudo em cinza e branco; o tom de destaque aparece só no essencial
+   (botão principal, anel e barra da meta, dia de hoje, links).
+   ====================================================================== */
+html[data-estilo="vidro"] {
+  --cor-fundo: #0b0b0d; --cor-fundo-painel: rgba(24, 24, 28, .58); --cor-borda: rgba(255, 255, 255, .09);
+  --cor-texto: #f4f4f5; --cor-texto-suave: #a1a1aa;
+  --cor-primaria: #e5533d; --cor-destaque: #e5533d; --cor-primaria-clara: rgba(255, 255, 255, .08); --cor-texto-sobre-primaria: #ffffff;
+  --sombra-card: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 18px 50px rgba(0, 0, 0, .35);
+  --vidro: rgba(24, 24, 28, .55); --vidro-borda: rgba(255, 255, 255, .10); --vidro-forte: rgba(18, 18, 21, .78);
+  /* tons mais discretos: fundo quase neutro, cor só no texto e no ícone */
+  --rosa: rgba(232, 160, 174, .10); --rosa-t: #e6a4b2; --menta: rgba(143, 211, 189, .10); --menta-t: #8fd3bd; --areia: rgba(227, 196, 138, .10); --areia-t: #e3c48a;
+  --lavanda: rgba(179, 189, 242, .10); --lavanda-t: #b3bdf2; --lilas: rgba(200, 179, 240, .10); --lilas-t: #c8b3f0; --azul: rgba(156, 198, 236, .10); --azul-t: #9cc6ec;
+  --neutro: rgba(255, 255, 255, .06); --neutro-t: #b4b4bb;
+  --hero-cta: #e5533d; --hero-cta-t: #ffffff;
+}
+html[data-estilo="vidro"] body { background: #0b0b0d; }
+html[data-estilo="vidro"] body::before { content: ""; position: fixed; inset: -60px; z-index: -1; pointer-events: none;
+  background: var(--capa-fundo, #0b0b0d); filter: blur(30px) brightness(.38) saturate(.75); }
+html[data-estilo="vidro"] body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 0%, transparent 40%, rgba(0, 0, 0, .55) 100%); }
+html[data-estilo="vidro"] .app, html[data-estilo="vidro"] .conteudo { background: transparent; }
+
+/* painéis de vidro */
+html[data-estilo="vidro"] .barra-lateral,
+html[data-estilo="vidro"] .card,
+html[data-estilo="vidro"] .atalho,
+html[data-estilo="vidro"] .modal-caixa {
+  background: var(--vidro); border: 1px solid var(--vidro-borda); box-shadow: var(--sombra-card);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2);
+}
+html[data-estilo="vidro"] .modal-caixa { background: var(--vidro-forte); }
+html[data-estilo="vidro"] .modal-sobreposicao { background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+
+/* menu: item ativo em pílula cinza, sem cor */
+html[data-estilo="vidro"] .menu-item:hover { background: rgba(255, 255, 255, .05); }
+html[data-estilo="vidro"] .menu-item.ativo { background: rgba(255, 255, 255, .09); color: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08) inset; }
+html[data-estilo="vidro"] .menu-item.ativo .icone { color: #fff; }
+html[data-estilo="vidro"] .menu-item.ativo::before { display: none; }
+html[data-estilo="vidro"] .btn-tema { background: rgba(255, 255, 255, .04); border-color: var(--vidro-borda); }
+
+/* faixa de boas-vindas: painel escuro com a capa só à direita */
+html[data-estilo="vidro"] .hero { border: 1px solid var(--vidro-borda); box-shadow: var(--sombra-card);
+  background: linear-gradient(90deg, rgba(14, 14, 17, .96) 0%, rgba(14, 14, 17, .82) 42%, rgba(14, 14, 17, .25) 100%), var(--capa); }
+html[data-estilo="vidro"] .hero-texto h2 { font-family: "Archivo", "Plus Jakarta Sans", sans-serif; font-stretch: 118%; font-weight: 800; letter-spacing: -.01em; text-shadow: none; }
+html[data-estilo="vidro"] .hero-texto small { text-transform: uppercase; letter-spacing: .12em; font-size: 11.5px; color: #d4d4d8; }
+html[data-estilo="vidro"] .hero-barra { background: rgba(255, 255, 255, .14); height: 6px; }
+html[data-estilo="vidro"] .hero-cta { border-radius: 999px; padding: 12px 22px; box-shadow: 0 8px 24px rgba(229, 83, 61, .28); background: linear-gradient(180deg, #ea6149, #d9432e); }
+html[data-estilo="vidro"] .hero-lapis { background: rgba(255, 255, 255, .08); }
+html[data-estilo="vidro"] .hero-anel::before { background: rgba(0, 0, 0, .35); }
+html[data-estilo="vidro"] .hero-anel .trilho { stroke: rgba(255, 255, 255, .12); }
+html[data-estilo="vidro"] .hero-anel b { font-family: "Archivo", sans-serif; font-stretch: 110%; }
+
+/* atalhos: vidro neutro, cor só no ícone */
+html[data-estilo="vidro"] .atalho-ic { background: var(--tom); border: 1px solid rgba(255, 255, 255, .06); box-shadow: none; }
+html[data-estilo="vidro"] .atalho b { font-weight: 700; }
+
+/* botões secundários neutros; o único botão colorido é o "Começar" */
+html[data-estilo="vidro"] .ws-pilula { background: rgba(255, 255, 255, .08); color: var(--cor-texto); border: 1px solid var(--vidro-borda); border-radius: 999px; }
+html[data-estilo="vidro"] .ws-pilula:hover { background: rgba(255, 255, 255, .14); color: #fff; }
+html[data-estilo="vidro"] .chip, html[data-estilo="vidro"] .as-abrir { background: rgba(255, 255, 255, .05); border-color: var(--vidro-borda); color: var(--cor-texto); border-radius: 999px; }
+html[data-estilo="vidro"] .ag-filtros .chip { background: rgba(255, 255, 255, .04); border: 1px solid transparent; }
+html[data-estilo="vidro"] .ag-filtros .chip.ativo { background: rgba(255, 255, 255, .12); color: #fff; border-color: var(--vidro-borda); }
+html[data-estilo="vidro"] .botao { border-radius: 999px; }
+html[data-estilo="vidro"] .botao.secundario { background: rgba(255, 255, 255, .06); border-color: var(--vidro-borda); color: var(--cor-texto); }
+html[data-estilo="vidro"] .ag-urg .botao { background: transparent; color: #f08a78; border: 1px solid rgba(229, 83, 61, .55); }
+html[data-estilo="vidro"] .ag-urg .botao:hover { background: rgba(229, 83, 61, .14); }
+html[data-estilo="vidro"] input, html[data-estilo="vidro"] select, html[data-estilo="vidro"] textarea { background: rgba(0, 0, 0, .25); border-color: var(--vidro-borda); }
+
+/* fila: linhas mais limpas, número em cinza, concluir em branco */
+html[data-estilo="vidro"] .ag-btns .ag-ok { border-color: rgba(255, 255, 255, .28); color: #e4e4e7; }
+html[data-estilo="vidro"] .ag-btns .ag-ok:hover { background: #fff; color: #111; border-color: #fff; }
+html[data-estilo="vidro"] .chip-mini { background: rgba(255, 255, 255, .06); }
+html[data-estilo="vidro"] .ag-nf-btns .ag-ok { border-color: rgba(255, 255, 255, .28); color: #e4e4e7; }
+html[data-estilo="vidro"] .as-num, html[data-estilo="vidro"] .as-avatar { background: rgba(255, 255, 255, .08); color: #fff; }
+html[data-estilo="vidro"] .as-pontos i.on { background: var(--cor-primaria); }
+html[data-estilo="vidro"] .as-pontos i.ok { background: rgba(255, 255, 255, .35); opacity: 1; }
+html[data-estilo="vidro"] .as-ordem li::before { background: rgba(255, 255, 255, .08); color: #fff; }
+html[data-estilo="vidro"] .as-aviso { background: rgba(255, 255, 255, .06); border: 1px solid var(--vidro-borda); }
+html[data-estilo="vidro"] .topo { color: var(--cor-texto-suave); }
+html[data-estilo="vidro"] a { color: #f08a78; }
+/* vidro: etiquetas, linha da meta e contadores em cinza (o tom fica para o essencial) */
+html[data-estilo="vidro"] .ag-quem { color: #d4d4d8; background: rgba(255, 255, 255, .06); border-color: transparent; }
+html[data-estilo="vidro"] .ag-corte span { background: rgba(255, 255, 255, .06); color: var(--cor-texto-suave); border-color: var(--vidro-borda); }
+html[data-estilo="vidro"] .ag-corte::before, html[data-estilo="vidro"] .ag-corte::after { border-color: rgba(255, 255, 255, .14); background: none; }
+html[data-estilo="vidro"] .lembretes-topo .badge-contagem { border-color: rgba(255, 255, 255, .25); color: #e4e4e7; }
+html[data-estilo="vidro"] body::before { filter: blur(30px) brightness(.5) saturate(.8); }
+html[data-estilo="vidro"] .ag-corte { color: var(--cor-texto-suave); font-weight: 600; }
