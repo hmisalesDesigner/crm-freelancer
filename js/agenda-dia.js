@@ -95,7 +95,7 @@ function linhaAgenda(it, n, corte) {
   }
   if (it.tipo === "demanda") {
     const d = it.d, cli = (d.cliente || "").replace(/\s*\(.*?\)\s*/g, "").trim();
-    const sub = [cli, d.campanha, d.data && d.data > hoje ? "prazo " + formatarDataBR(d.data).slice(0, 5) : "", textoRecebida(d.recebidaEm)].filter(Boolean).join(" · ");
+    const sub = [cli, d.campanha, d.data && d.data > hoje ? "prazo " + formatarDataBR(d.data).slice(0, 5) : "", d.prazoEntrega && d.prazoEntrega > hoje ? "entrega " + formatarDataBR(d.prazoEntrega).slice(0, 5) : "", textoRecebida(d.recebidaEm)].filter(Boolean).join(" · ");
     return `<div class="ag-linha${d.urgente ? " urgente" : ""}${corte ? " extra" : ""}" draggable="true" data-ag="${it.chave}">
       <span class="ag-n tom-${tomItem(it)}">${n}</span>
       <div class="ag-txt" data-ag-abrir="${d.id}"><b>${escaparHtml(d.titulo)}</b><small>${escaparHtml(sub)}${it.atraso ? ` <span class="ag-atraso">· ${it.atraso} dia${it.atraso > 1 ? "s" : ""} de atraso</span>` : ""}${d.categoria ? " " + seloCategoria(d.categoria) : ""}${d.recorrencia && typeof tfRotuloRec === "function" ? ` <span class="chip-mini" title="Tarefa que se repete">↻ ${escaparHtml(tfRotuloRec(d.recorrencia))}</span>` : ""} ${chipQuem("d", d.id, d.solicitante)}${d.urgente ? ` <span class="chip-mini chip-urgente">🚨 Urgente</span>` : ""}${/lan[cç]ar o v[ií]deo motivacional/i.test(d.titulo || "") ? ` <button class="ag-quem" data-ir="tvs">Checklist das TVs</button>` : ""}</small></div>
@@ -169,7 +169,7 @@ function renderizarAgendaDia() {
       <section class="ag-card ag-principal">
         <div class="ag-cab">
           <div><h2 class="ag-titulo">Fila de hoje</h2><p class="ag-plano">${plano.length ? `${plano.length} na meta · ${fmtMin(acum)}${falta ? ` · <em>faltam ${falta} para a meta</em>` : ""}` : restAtiv && restMin ? `<em>Nada planejado para a meta</em>` : "Meta do dia cumprida"}</p></div>
-          <button class="ws-pilula" data-ir="tarefas">+ Nova tarefa</button>
+          <div class="ag-cab-btns"><button class="chip as-abrir" data-ag-assistente title="Responder algumas perguntas e organizar o dia">✦ Planejar o dia</button><button class="ws-pilula" data-ir="tarefas">+ Nova tarefa</button></div>
         </div>
         <form class="ef-novo ag-urg" id="ag-novo"><input id="ag-novo-txt" placeholder="Surgiu algo agora? Escreva e tecle Enter" autocomplete="off"><select id="ag-novo-quem" aria-label="Quem pediu"><option value="">Quem pediu?</option>${SOLICITANTES.filter((q) => q !== "Prospecção").map((q) => `<option>${q}</option>`).join("")}</select><button class="botao pequeno" type="submit">🚨 Urgente</button></form>
         ${chipsFiltro}
@@ -205,6 +205,7 @@ function ligarAgendaDia(alvo) {
       const t = ev.target, q = (s) => t.closest(s);
       let b;
       if ((b = q("[data-ir]"))) return irParaPagina(b.dataset.ir);
+      if ((b = q("[data-ag-assistente]"))) { if (typeof asAbrir === "function") asAbrir(true); return; }
       if ((b = q("[data-ag-nf-toggle]"))) { AG_NF_ABERTO = !AG_NF_ABERTO; return renderizarAgendaDia(); }
       if ((b = q("[data-ag-nf-hoje]"))) {
         const [tipo, id] = b.dataset.agNfHoje.split("|"), hoje = hojeISO();

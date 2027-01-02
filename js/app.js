@@ -44,11 +44,16 @@ const TITULOS_PAGINA = {
 };
 
 function irParaPagina(pagina) {
+  // "TVs filiais" mora dentro da ficha do cliente que tem esse projeto
+  if (pagina === "tvs" && typeof tvClienteId === "function") {
+    const idTv = tvClienteId(), cli = (ESTADO.clientes || []).find((c) => c.id === idTv);
+    if (cli && typeof abrirPainelCliente === "function") { abrirPainelCliente(cli.id); PC_ABA = "tvs"; renderizarPainelCliente(cli.id); return; }
+  }
   document.querySelectorAll(".pagina").forEach((p) => p.classList.remove("ativa"));
   document.getElementById(`pagina-${pagina}`).classList.add("ativa");
 
   document.querySelectorAll(".menu-item").forEach((m) => m.classList.remove("ativo"));
-  document.querySelector(`.menu-item[data-pagina="${pagina}"]`).classList.add("ativo");
+  const itemMenu = document.querySelector(`.menu-item[data-pagina="${pagina}"]`); if (itemMenu) itemMenu.classList.add("ativo");
 
   document.getElementById("titulo-pagina").textContent = TITULOS_PAGINA[pagina];
 

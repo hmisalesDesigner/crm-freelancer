@@ -42,6 +42,8 @@ function renderizarPainelCliente(id) {
   const aReceber = (ESTADO.pagamentos || []).filter((p) => p.clienteId === cliente.id && !p.pago).reduce((s, p) => s + Number(p.valor || 0), 0);
   const horasMes = (horasDoCliente(cliente, mesAtualChave()) / 3600);
   const ehFixo = ESTADO.configuracoes.clienteFixoId === cliente.id;
+  const temTvs = typeof tvClienteId === "function" && tvClienteId() === cliente.id;
+  if (PC_ABA === "tvs" && !temTvs) PC_ABA = "resumo";
 
   /* --- relógio deste cliente --- */
   const cronoAtivo = ESTADO.cronometroAtivo;
@@ -79,14 +81,16 @@ function renderizarPainelCliente(id) {
       <div class="card"><span class="icone-tile" style="--c:var(--c-violeta)">📋</span><span class="card-label">Demandas abertas</span><span class="card-valor">${abertas.length}</span><span class="card-sub">${concluidas.length} concluídas no total</span></div>
       <div class="card"><span class="icone-tile" style="--c:var(--c-ambar)">⏱️</span><span class="card-label">Horas este mês</span><span class="card-valor">${horasMes.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}h</span>
         <label class="card-sub" style="margin-top:6px; display:block;"><input type="checkbox" id="pc-fixo" ${ehFixo ? "checked" : ""}> é o cliente fixo mensal</label>
+        <label class="card-sub" style="margin-top:4px; display:block;"><input type="checkbox" id="pc-tvs" ${temTvs ? "checked" : ""}> tem o projeto das TVs filiais</label>
       </div>
     </div>
 
     <div class="abas-cli" role="tablist">
-      ${[["resumo", "Resumo"], ["hoje", "Hoje"], ["atividades", "Atividades"], ["projetos", "Projetos"], ["parceria", "Parceria"], ["financeiro", "Financeiro"], ["documentos", "Documentos"], ["notas", "Notas"]].map(([k, r]) => `<button class="aba-btn${PC_ABA === k ? " ativa" : ""}" data-aba-btn="${k}" role="tab">${r}</button>`).join("")}
+      ${[["resumo", "Resumo"], ["hoje", "Hoje"], ["atividades", "Atividades"], ["projetos", "Projetos"], ["parceria", "Parceria"], ...(temTvs ? [["tvs", "TVs filiais"]] : []), ["financeiro", "Financeiro"], ["documentos", "Documentos"], ["notas", "Notas"]].map(([k, r]) => `<button class="aba-btn${PC_ABA === k ? " ativa" : ""}" data-aba-btn="${k}" role="tab">${r}</button>`).join("")}
     </div>
     <div class="aba-cli ${PC_ABA === "resumo" ? "ativa" : ""}" data-aba="resumo">${htmlFichaCliente(cliente)}</div>
     <div class="aba-cli ${PC_ABA === "hoje" ? "ativa" : ""}" data-aba="hoje"><div id="pc-hoje-slot"></div></div>
+    ${temTvs ? `<div class="aba-cli ${PC_ABA === "tvs" ? "ativa" : ""}" data-aba="tvs"><div id="pc-tvs-slot" class="pc-tvs-slot"></div></div>` : ""}
     <div class="aba-cli ${PC_ABA === "financeiro" ? "ativa" : ""}" data-aba="financeiro">
     <div class="painel-grafico-funil" style="margin-bottom:16px;">
       <h3>💰 Faturamento</h3>
@@ -203,6 +207,12 @@ function renderizarPainelCliente(id) {
   desenharNotas();
 
   document.getElementById("pc-voltar").addEventListener("click", () => irParaPagina("clientes"));
+
+  if (temTvs && typeof renderizarPaginaTvs === "function") renderizarPaginaTvs();
+  document.getElementById("pc-tvs").addEventListener("change", (ev) => {
+    atualizarEstado((e) => { e.configuracoes.tvsClienteId = ev.target.checked ? cliente.id : "nenhum"; });
+    renderizarPainelCliente(id);
+  });
 
   document.getElementById("pc-fixo").addEventListener("change", (ev) => {
     atualizarEstado((e) => { e.configuracoes.clienteFixoId = ev.target.checked ? cliente.id : null; });

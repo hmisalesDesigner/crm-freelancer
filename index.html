@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" href="icone-192.png">
 <script>
   // Versão do site: muda a cada publicação (e a cada clique em "Atualizar") para o navegador nunca reaproveitar arquivos antigos.
-  window.VERSAO_SITE = "2.9.0";
+  window.VERSAO_SITE = "3.0.0";
   (function () {
     // A versão dos arquivos é SEMPRE a da publicação. O "_v" do botão Atualizar só entra como sufixo,
     // senão um "_v" antigo preso na barra de endereço faria o site carregar para sempre os arquivos velhos.
@@ -23,7 +23,7 @@
     document.write('<link rel="stylesheet" href="css/pastel.css?v=' + window.__v + '">');
 
     // Lista de scripts (em ordem de execução).
-    var arquivos = ["js/dados.js", "js/icones.js", "js/utilitarios.js", "js/calculadora.js", "js/clientes.js", "js/funil.js", "js/orcamentos.js", "js/prospeccao.js", "js/pagamentos.js", "js/tempo.js", "js/despesas.js", "js/demandas.js", "js/tarefas.js", "js/diario.js", "js/avaliacoes.js", "js/followup.js", "js/grafico.js", "js/lembretes.js", "js/exportar.js", "js/documentos.js", "js/contratos-modelos.js", "js/contratos.js", "js/cliente-extras.js", "js/projetos.js", "js/projetos-hub.js", "js/rotinas.js", "js/parceria.js", "js/relatorio.js", "js/ficha-cliente.js", "js/painel-cliente.js", "js/em-foco.js", "js/pessoal.js", "js/tvs.js", "js/agenda-dia.js", "js/calendario.js", "js/quadro.js", "js/painel-entregas.js", "js/painel-visao.js", "js/painel-dia.js", "js/app.js", "js/login.js", "js/google-drive.js"];
+    var arquivos = ["js/dados.js", "js/icones.js", "js/utilitarios.js", "js/calculadora.js", "js/clientes.js", "js/funil.js", "js/orcamentos.js", "js/prospeccao.js", "js/pagamentos.js", "js/tempo.js", "js/despesas.js", "js/demandas.js", "js/tarefas.js", "js/diario.js", "js/avaliacoes.js", "js/followup.js", "js/grafico.js", "js/lembretes.js", "js/exportar.js", "js/documentos.js", "js/contratos-modelos.js", "js/contratos.js", "js/cliente-extras.js", "js/projetos.js", "js/projetos-hub.js", "js/rotinas.js", "js/parceria.js", "js/relatorio.js", "js/midia-kit.js", "js/ficha-cliente.js", "js/painel-cliente.js", "js/em-foco.js", "js/pessoal.js", "js/tvs.js", "js/agenda-dia.js", "js/calendario.js", "js/quadro.js", "js/painel-entregas.js", "js/painel-visao.js", "js/painel-dia.js", "js/assistente.js", "js/app.js", "js/login.js", "js/google-drive.js"];
     window.__scripts = arquivos;
     // Baixa todos os scripts em paralelo desde o início (a execução continua em ordem, logo abaixo).
     arquivos.forEach(function (a) { document.write('<link rel="preload" as="script" href="' + a + '?v=' + window.__v + '">'); });
@@ -56,7 +56,6 @@
         <div class="menu-grupo">Trabalho</div>
         <button class="menu-item" data-pagina="clientes">Clientes</button>
         <button class="menu-item" data-pagina="projetos">Projetos</button>
-        <button class="menu-item" data-pagina="tvs">TVs filiais</button>
         <button class="menu-item" data-pagina="pagamentos">Pagamentos</button>
         <button class="menu-item menu-mais" id="menu-mais" aria-expanded="false">Mais</button>
         <button class="menu-item menu-sec" data-pagina="calculadora">Calculadora</button>

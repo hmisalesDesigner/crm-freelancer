@@ -70,8 +70,15 @@ function htmlFormLancamento(l) {
   </form>`;
 }
 
+/** Cliente que tem o projeto das TVs (vídeo motivacional semanal). Padrão: o cliente fixo. */
+function tvClienteId() { const c = ESTADO.configuracoes || {}; return c.tvsClienteId || c.clienteFixoId || null; }
+/** As TVs aparecem dentro da aba "TVs filiais" do cliente; a página solta só é usada se não houver cliente configurado. */
+function tvAlvo() {
+  const slot = document.getElementById("pc-tvs-slot"), det = document.getElementById("pagina-cliente-detalhe");
+  return slot && det && det.classList.contains("ativa") ? slot : document.getElementById("pagina-tvs");
+}
 function renderizarPaginaTvs() {
-  const alvo = document.getElementById("pagina-tvs"); if (!alvo) return;
+  const alvo = tvAlvo(); if (!alvo) return;
   const tvs = tvOrdenadas(), l = tvLancAtual(), c = tvContagem(l), e = (l && l.envios) || {};
   const pct = c.total ? Math.round((c.ok / c.total) * 100) : 0;
   const tarefa = tvTarefaLancamento();

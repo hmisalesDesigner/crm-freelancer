@@ -161,7 +161,8 @@ function htmlRelatorioNoPainel() {
     <p class="card-sub" style="margin:0 0 10px;">Apresentação com números e gráficos das atividades concluídas (e avaliações do Google, quando houver). Abre em outra aba: use "Salvar como PDF".</p>
     <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
       <input type="month" id="rel-mes" value="${hoje.slice(0, 7)}">
-      <button class="botao pequeno" id="rel-abrir-mes">Relatório do mês</button>
+      <button class="botao pequeno" id="rel-abrir-kit">Mídia kit do mês</button>
+      <button class="botao secundario pequeno" id="rel-abrir-mes">Slides do mês</button>
       <input type="number" id="rel-ano" value="${hoje.slice(0, 4)}" min="2020" max="2100" style="width:90px;">
       <button class="botao secundario pequeno" id="rel-abrir-ano">Retrospectiva do ano</button>
     </div>
@@ -184,5 +185,7 @@ function ligarRelatorioCliente(cliente) {
   carregar(mesEl.value);
   const atual = () => ESTADO.clientes.find((x) => x.id === cliente.id);
   document.getElementById("rel-abrir-mes").addEventListener("click", () => { carregar(mesEl.value); salvar(); abrirRelatorioCliente(atual(), "mes", mesEl.value); });
+  const kit = document.getElementById("rel-abrir-kit");
+  if (kit) kit.addEventListener("click", () => { carregar(mesEl.value); salvar(); abrirMidiaKit(atual(), mesEl.value); });
   document.getElementById("rel-abrir-ano").addEventListener("click", () => { carregar(String(anoEl.value)); salvar(); abrirRelatorioCliente(atual(), "ano", String(anoEl.value)); });
 }
