@@ -393,11 +393,17 @@ body { font-family: "Plus Jakarta Sans", "Inter", -apple-system, "Segoe UI", san
 .as-check:has(input:checked) { border-color: var(--menta-t); background: var(--menta); }
 .as-check span { display: flex; flex-direction: column; } .as-check small, .as-item legend small { color: var(--cor-texto-suave); font-size: .78rem; }
 .as-det { display: flex; flex-direction: column; gap: 10px; }
-.as-item { border: 1px solid var(--cor-borda); border-radius: 12px; padding: 10px 12px 12px; margin: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-.as-item legend { padding: 0 6px; font-weight: 600; font-size: .9rem; }
-.as-prio { grid-column: 1 / -1; display: flex; gap: 6px; }
+.as-item { border: 1px solid var(--cor-borda); border-radius: 14px; padding: 14px; margin: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; background: var(--neutro); }
+.as-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.as-item-cab { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; }
+.as-num { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--areia); color: var(--areia-t); font-weight: 800; font-size: .85rem; flex-shrink: 0; }
+.as-titulo { flex: 1; min-width: 0; font: inherit; font-size: 1.02rem; font-weight: 700; color: var(--cor-texto); background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 4px 8px; margin-left: -8px; }
+.as-titulo:hover { border-color: var(--cor-borda); }
+.as-titulo:focus { outline: none; border-color: var(--areia-t); background: var(--cor-fundo); }
+.as-prio { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; }
+.as-rot { font-size: .72rem; color: var(--cor-texto-suave); margin-right: 4px; min-width: 62px; }
 .as-pill input { position: absolute; opacity: 0; pointer-events: none; }
-.as-pill span { display: inline-block; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--cor-borda); font-size: .8rem; cursor: pointer; color: var(--cor-texto-suave); }
+.as-pill span { display: inline-block; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--cor-borda); background: var(--cor-fundo); font-size: .8rem; cursor: pointer; color: var(--cor-texto-suave); }
 .as-pill input:focus-visible + span { outline: 2px solid var(--areia-t); outline-offset: 1px; }
 .as-pill.p-alta input:checked + span { background: var(--rosa); border-color: var(--rosa-t); color: var(--rosa-t); }
 .as-pill.p-media input:checked + span { background: var(--areia); border-color: var(--areia-t); color: var(--areia-t); }

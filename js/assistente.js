@@ -79,9 +79,11 @@ function asDesenhar() {
         <div class="as-botoes"><button class="botao" type="submit">Continuar</button><button class="botao secundario" type="button" data-as="pular-lista">Hoje não</button></div></form>`;
   } else if (p.tipo === "detalhes") {
     const opQuem = (sel) => `<option value="">Quem pediu?</option>${SOLICITANTES.filter((q) => q !== "Prospecção").map((q) => `<option${q === sel ? " selected" : ""}>${q}</option>`).join("")}`;
-    html = asCab("Vou organizar essas atividades", "Só preciso saber a prioridade, o prazo de entrega e o tempo de cada uma.") +
-      `<form class="as-form" data-as-form="detalhes"><div class="as-det">${AS.itens.map((it, k) => `<fieldset class="as-item"><legend>${escaparHtml(it.titulo)}${it.existente ? ` <small class="chip-mini">já estava nas tarefas</small>` : ""}</legend>
-        <div class="as-prio" role="radiogroup" aria-label="Prioridade">${[["alta", "Alta"], ["media", "Média"], ["baixa", "Baixa"]].map(([val, r]) => `<label class="as-pill p-${val}"><input type="radio" name="p${k}" value="${val}"${it.prioridade === val ? " checked" : ""}><span>${r}</span></label>`).join("")}</div>
+    const nIt = AS.itens.length;
+    html = asCab("Vou organizar essas atividades", `Estas são as ${nIt > 1 ? `${nIt} atividades` : "atividade"} que você escreveu. Para cada uma, marque a prioridade, a data de entrega e quanto tempo leva. Se quiser, corrija o nome.`) +
+      `<form class="as-form" data-as-form="detalhes"><div class="as-det">${AS.itens.map((it, k) => `<fieldset class="as-item"><legend class="as-sr">Atividade ${k + 1}: ${escaparHtml(it.titulo)}</legend>
+        <div class="as-item-cab"><span class="as-num" aria-hidden="true">${k + 1}</span><input class="as-titulo" name="n${k}" value="${escaparHtml(it.titulo)}" aria-label="Nome da atividade ${k + 1}" title="Clique para corrigir o nome">${it.existente ? `<small class="chip-mini">já estava nas tarefas</small>` : ""}</div>
+        <div class="as-prio" role="radiogroup" aria-label="Prioridade"><span class="as-rot" aria-hidden="true">Prioridade</span>${[["alta", "Alta"], ["media", "Média"], ["baixa", "Baixa"]].map(([val, r]) => `<label class="as-pill p-${val}"><input type="radio" name="p${k}" value="${val}"${it.prioridade === val ? " checked" : ""}><span>${r}</span></label>`).join("")}</div>
         <label class="as-mini">Entrega<input type="date" name="d${k}" value="${it.prazo || hojeISO()}" min="${hojeISO()}"></label>
         <label class="as-mini">Tempo<select name="m${k}">${AS_TEMPOS.map(([m, r]) => `<option value="${m}"${it.min === m ? " selected" : ""}>${r}</option>`).join("")}</select></label>
         <label class="as-mini">Quem<select name="q${k}">${opQuem(it.solicitante)}</select></label>
@@ -142,6 +144,7 @@ function asEnviar(ev) {
   }
   if (tipo === "detalhes") {
     AS.itens.forEach((it, k) => {
+      const nome = (f.elements["n" + k].value || "").trim(); if (nome) it.titulo = nome;
       const r = f.querySelector(`input[name=p${k}]:checked`); if (r) it.prioridade = r.value;
       it.prazo = f.elements["d" + k].value || hojeISO(); if (it.prazo < hojeISO()) it.prazo = hojeISO();
       it.min = Number(f.elements["m" + k].value) || 60;
@@ -205,7 +208,7 @@ function asSalvar() {
       const it = n.it;
       if (it.existente) {
         const d = e.demandas.find((x) => x.id === it.existente); if (!d) return;
-        d.planejadaPara = d.planejadaPara || d.data; d.data = hoje; d.prioridade = it.prioridade; d.estimativaMin = it.min; d.prazoEntrega = it.prazo; if (it.solicitante) d.solicitante = it.solicitante;
+        d.planejadaPara = d.planejadaPara || d.data; d.data = hoje; d.titulo = it.titulo; d.prioridade = it.prioridade; d.estimativaMin = it.min; d.prazoEntrega = it.prazo; if (it.solicitante) d.solicitante = it.solicitante;
         chaves.push(d.id);
       } else {
         const id = gerarId();
