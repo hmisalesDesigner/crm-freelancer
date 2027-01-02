@@ -7,6 +7,7 @@
 const EST_PADRAO_MIN = { "Suporte": 30, "Arte": 60, "Vídeo/Áudio": 120, "Revisão": 45, "Post/Story": 45, "Vaga": 45, "Identidade/Logo": 180, "Tratamento de foto": 30, "Catálogo/Impresso": 90, "Orçamento": 30 };
 const SOLICITANTES = ["Comercial", "Venda Direta", "RH", "Marketing", "Prospecção"];
 let AG_FILTRO = "todos";
+let AG_NF_ABERTO = false; // lista "não feitas em dias anteriores" aberta?
 const NOMES_DIA_CURTO = ["D", "S", "T", "Q", "Q", "S", "S"];
 
 function metaDoDia() { const c = ESTADO.configuracoes || {}; return { ativ: c.metaAtividades || 8, min: Math.round((c.metaHoras || 8) * 60) }; }
@@ -173,6 +174,7 @@ function renderizarAgendaDia() {
         <form class="ef-novo ag-urg" id="ag-novo"><input id="ag-novo-txt" placeholder="Surgiu algo agora? Escreva e tecle Enter" autocomplete="off"><select id="ag-novo-quem" aria-label="Quem pediu"><option value="">Quem pediu?</option>${SOLICITANTES.filter((q) => q !== "Prospecção").map((q) => `<option>${q}</option>`).join("")}</select><button class="botao pequeno" type="submit">🚨 Urgente</button></form>
         ${chipsFiltro}
         <div class="ag-fila" id="ag-fila">${linhas}</div>
+        ${htmlNaoFeitas()}
       </section>
       <aside class="ag-lado">
         <section class="ag-card"><h3 class="ag-sub">Semana</h3>${htmlSemanaAgenda()}</section>
@@ -180,6 +182,17 @@ function renderizarAgendaDia() {
       </aside>
     </div>`;
   ligarAgendaDia(alvo);
+}
+
+/** Linha discreta abaixo da fila: o que ficou sem fazer em dias anteriores (fica no dia original; você decide). */
+function htmlNaoFeitas() {
+  const dem = typeof listarNaoFeitas === "function" ? listarNaoFeitas().map((d) => ({ tipo: "d", id: d.id, titulo: d.titulo, dia: d.data, quem: d.solicitante })) : [];
+  const pes = typeof pessoaisNaoFeitos === "function" ? pessoaisNaoFeitos().map((p) => ({ tipo: "p", id: p.id, titulo: p.titulo, dia: psDiaNaoFeito(p), quem: "Pessoal" })) : [];
+  const lista = dem.concat(pes).sort((a, b) => b.dia.localeCompare(a.dia));
+  if (!lista.length) return "";
+  const n = lista.length;
+  const linhas = lista.map((x) => `<div class="ag-nf-item"><span><b>${escaparHtml(x.titulo)}</b><small>${formatarDataBR(x.dia).slice(0, 5)}${x.quem ? " · " + escaparHtml(x.quem) : ""}</small></span><span class="ag-nf-btns"><button class="chip" data-ag-nf-hoje="${x.tipo}|${x.id}" title="Colocar na fila de hoje">Fazer hoje</button><button class="ag-ok" data-ag-nf-ok="${x.tipo}|${x.id}" title="Já fiz" aria-label="Concluir">✓</button></span></div>`).join("");
+  return `<div class="ag-naofeitas"><button class="ag-nf-toggle" data-ag-nf-toggle>${n} não feita${n > 1 ? "s" : ""} em dias anteriores ${AG_NF_ABERTO ? "▴" : "▾"}</button>${AG_NF_ABERTO ? `<div class="ag-nf-lista">${linhas}<button class="ag-nf-link" data-ir="tarefas">Ver tudo em Tarefas</button></div>` : ""}</div>`;
 }
 
 function agSalvarOrdem(chaves) { atualizarEstado((e) => { e.configuracoes = e.configuracoes || {}; e.configuracoes.ordemDia = { data: hojeISO(), ids: chaves }; }); renderizarAgendaDia(); }
@@ -192,6 +205,25 @@ function ligarAgendaDia(alvo) {
       const t = ev.target, q = (s) => t.closest(s);
       let b;
       if ((b = q("[data-ir]"))) return irParaPagina(b.dataset.ir);
+      if ((b = q("[data-ag-nf-toggle]"))) { AG_NF_ABERTO = !AG_NF_ABERTO; return renderizarAgendaDia(); }
+      if ((b = q("[data-ag-nf-hoje]"))) {
+        const [tipo, id] = b.dataset.agNfHoje.split("|"), hoje = hojeISO();
+        atualizarEstado((e) => {
+          if (tipo === "p") { const p = (e.pessoal || []).find((x) => x.id === id); if (p) p.diaFila = hoje; }
+          else { const d = e.demandas.find((x) => x.id === id); if (d) { d.planejadaPara = d.planejadaPara || d.data; d.data = hoje; } }
+        });
+        return atualizarPainel();
+      }
+      if ((b = q("[data-ag-nf-ok]"))) {
+        const [tipo, id] = b.dataset.agNfOk.split("|");
+        if (tipo === "p") atualizarEstado((e) => psConcluirItem(e, id));
+        else {
+          const rec = (ESTADO.demandas || []).find((x) => x.id === id);
+          if (rec && (rec.registraAvaliacoes || rec.recorrencia) && typeof tfConcluir === "function") tfConcluir(id);
+          else atualizarEstado((e) => { const d = e.demandas.find((x) => x.id === id); if (d) concluirDemanda(d); });
+        }
+        return atualizarPainel();
+      }
       if ((b = q("[data-ag-filtro]"))) { AG_FILTRO = b.dataset.agFiltro; return renderizarAgendaDia(); }
       if ((b = q("[data-ag-quem]"))) {
         const [tipo, id] = b.dataset.agQuem.split("|"); if (tipo === "x") return;

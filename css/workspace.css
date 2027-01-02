@@ -303,3 +303,15 @@ html[data-tema="claro"] .fc-in[type="date"] { color-scheme: light; }
 .ps-feitas summary { cursor: pointer; color: var(--cor-texto-suave); margin-bottom: 8px; }
 .ag-linha.pessoal { box-shadow: inset 3px 0 0 #8b5cf6; }
 .ag-pes { color: #a78bfa; border-color: #8b5cf6; }
+
+/* Não feitas em dias anteriores (ficam no dia original, fora da fila) */
+.ag-naofeitas { margin-top: 14px; border-top: 1px dashed var(--cor-borda, rgba(127,127,127,.25)); padding-top: 10px; }
+.ag-nf-toggle { background: none; border: 0; padding: 2px 0; font: inherit; font-size: .82rem; color: var(--cor-texto-suave); cursor: pointer; }
+.ag-nf-toggle:hover { color: inherit; text-decoration: underline; }
+.ag-nf-lista { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; font-size: .85rem; }
+.ag-nf-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ag-nf-item small { margin-left: 8px; color: var(--cor-texto-suave); }
+.ag-nf-btns { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+.ag-nf-link { align-self: flex-start; background: none; border: 0; padding: 0; font: inherit; font-size: .8rem; color: var(--cor-texto-suave); text-decoration: underline; cursor: pointer; }
+.chip-naofeita { opacity: .8; }
+.ag-nf-btns .ag-ok { width: 28px; height: 28px; border-radius: 50%; background: transparent; border: 2px solid var(--menta-t, #22c55e); color: var(--menta-t, #22c55e); cursor: pointer; }

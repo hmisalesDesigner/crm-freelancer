@@ -145,13 +145,13 @@ function renderizarCabecalhoPainel() {
   const alvo = document.getElementById("ws-painel");
   if (!alvo) return;
   const lista = typeof listarEntregasHoje === "function" ? listarEntregasHoje() : [];
-  const atrasadas = lista.filter((o) => o.atrasada).length;
+  const naoFeitas = (typeof listarNaoFeitas === "function" ? listarNaoFeitas().length : 0) + (typeof pessoaisNaoFeitos === "function" ? pessoaisNaoFeitos().length : 0);
   const receber = (document.getElementById("painel-a-receber") || {}).textContent || "R$ 0,00";
   alvo.innerHTML = `
     <div class="ws-linha"><h2 class="ws-titulo">Painel</h2><button class="ws-pilula" data-ir="tarefas">+ Nova tarefa</button></div>
     <div class="ws-numeros">
-      <button class="ws-num" data-ir="tarefas"><b>${lista.length - atrasadas}</b><span>para hoje</span></button>
-      <button class="ws-num ${atrasadas ? "alerta" : ""}" data-ir="tarefas"><b>${atrasadas}</b><span>atrasadas</span></button>
+      <button class="ws-num" data-ir="tarefas"><b>${lista.length}</b><span>para hoje</span></button>
+      <button class="ws-num ${naoFeitas ? "alerta" : ""}" data-ir="tarefas"><b>${naoFeitas}</b><span>não feitas</span></button>
       <button class="ws-num" data-ir="pagamentos"><b>${escaparHtml(receber)}</b><span>a receber</span></button>
     </div>`;
   alvo.querySelectorAll("[data-ir]").forEach((b) => b.addEventListener("click", () => irParaPagina(b.dataset.ir)));

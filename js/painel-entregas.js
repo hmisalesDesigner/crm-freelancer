@@ -5,11 +5,24 @@
 let FILTRO_ENTREGAS = "todas";
 const FILTROS_ENTREGAS = [["todas", "Todas"], ["atrasada", "Atrasadas"], ["alta", "Prioridade alta"], ["andamento", "Em andamento"]];
 
+/**
+ * Tarefa planejada para um dia anterior e não feita: fica registrada no dia original e NÃO entra na fila de hoje.
+ * Você decide depois (trazer para hoje, concluir ou mudar a data). "Em andamento" continua na fila.
+ */
+function ehNaoFeita(d, hoje) { return ["fazer", "responder"].includes(d.status) && !!d.data && d.data < (hoje || hojeISO()); }
+function idsDeModulos() { return new Set((ESTADO.projetosVideo || []).flatMap((pj) => (pj.modulos || []).map((m) => m.id))); } // módulos aparecem em "Projetos em andamento"
+
+/** Tarefas não feitas em dias anteriores, da mais recente para a mais antiga. */
+function listarNaoFeitas() {
+  const hoje = hojeISO(), idsModulos = idsDeModulos();
+  return (ESTADO.demandas || []).filter((d) => !d.paiId && !idsModulos.has(d.id) && ehNaoFeita(d, hoje)).sort((a, b) => b.data.localeCompare(a.data));
+}
+
 function listarEntregasHoje() {
   const hoje = hojeISO();
-  const idsModulos = new Set((ESTADO.projetosVideo || []).flatMap((pj) => (pj.modulos || []).map((m) => m.id))); // módulos aparecem em "Projetos em andamento"
+  const idsModulos = idsDeModulos();
   return (ESTADO.demandas || [])
-    .filter((d) => !d.paiId && ["andamento", "fazer", "responder"].includes(d.status) && (!d.data || d.data <= hoje) && !idsModulos.has(d.id))
+    .filter((d) => !d.paiId && ["andamento", "fazer", "responder"].includes(d.status) && (!d.data || d.data <= hoje) && !ehNaoFeita(d, hoje) && !idsModulos.has(d.id))
     .map((d) => ({ d, atrasada: d.status !== "andamento" && !!d.data && d.data < hoje }))
     .sort((a, b) => (b.d.urgente ? 1 : 0) - (a.d.urgente ? 1 : 0) || (a.d.status === "andamento" ? 0 : 1) - (b.d.status === "andamento" ? 0 : 1)
       || (a.d.data || "9999").localeCompare(b.d.data || "9999"));

@@ -52,11 +52,21 @@ function psConcluirItem(e, id) {
   } else { p.status = "concluida"; p.concluidaEm = hojeISO(); }
 }
 
-/** Itens pessoais que entram na fila do Painel hoje (os que se repetem entram sozinhos no dia). */
+/** Itens pessoais que entram na fila do Painel hoje (os que se repetem entram sozinhos no dia). Não feitos de dias anteriores ficam de fora. */
 function pessoaisDaFila() {
   const hoje = hojeISO();
-  return (ESTADO.pessoal || []).filter((p) => p.status === "fazer" && ((p.diaFila && p.diaFila <= hoje) || (p.recorrencia && p.prazo && p.prazo <= hoje)));
+  return (ESTADO.pessoal || []).filter((p) => p.status === "fazer" && (p.diaFila === hoje || (p.recorrencia && p.prazo === hoje && !(p.diaFila && p.diaFila > hoje))));
 }
+/** Dia em que o item pessoal ficou sem fazer (ou "" se não está nessa situação). */
+function psDiaNaoFeito(p, hoje) {
+  hoje = hoje || hojeISO();
+  if (p.status !== "fazer" || (p.diaFila && p.diaFila >= hoje)) return "";
+  if (p.diaFila && p.diaFila < hoje) return p.diaFila;
+  if (p.recorrencia && p.prazo && p.prazo < hoje) return p.prazo;
+  return "";
+}
+/** Itens pessoais não feitos em dias anteriores. */
+function pessoaisNaoFeitos() { const hoje = hojeISO(); return (ESTADO.pessoal || []).filter((p) => psDiaNaoFeito(p, hoje)); }
 /** Itens pessoais planejados para um dia futuro. */
 function pessoaisPlanejadosEm(iso) { return (ESTADO.pessoal || []).filter((p) => p.status === "fazer" && p.diaFila === iso); }
 /** Concluídos num dia, no mesmo formato das demandas (para a meta e a semana do Painel). */
@@ -76,11 +86,12 @@ function psParseData(txt) {
 
 function psLinha(p) {
   const hoje = hojeISO(), atraso = p.prazo && p.prazo < hoje, espera = p.status === "aguardando";
-  const naFila = p.diaFila && p.diaFila <= hoje && p.status === "fazer", plan = p.diaFila && p.diaFila > hoje;
+  const naFila = p.diaFila === hoje && p.status === "fazer", plan = p.diaFila && p.diaFila > hoje, naoFeito = psDiaNaoFeito(p, hoje);
   const sub = [
     p.prazo ? `<button class="ps-prazo${atraso ? " atraso" : ""}" data-ps-prazo="${p.id}" title="Mudar prazo">prazo ${formatarDataBR(p.prazo).slice(0, 5)}${atraso ? " · atrasada" : ""}</button>` : `<button class="ps-prazo vazio" data-ps-prazo="${p.id}">+ prazo</button>`,
     espera ? `<span class="ps-espera">⏳ ${escaparHtml(p.motivoEspera || "aguardando")}</span>` : "",
     plan ? `<span class="chip-mini">planejada ${formatarDataBR(p.diaFila).slice(0, 5)}</span>` : "",
+    naoFeito ? `<span class="chip-mini chip-naofeita">não feita ${formatarDataBR(naoFeito).slice(0, 5)}</span>` : "",
     p.recorrencia ? `<span class="chip-mini">↻ ${psRotuloRec(p.recorrencia)}</span>` : "",
   ].filter(Boolean).join(" ");
   return `<div class="ps-linha${espera ? " espera" : ""}${atraso ? " atrasada" : ""}" data-ps="${p.id}">
@@ -138,7 +149,7 @@ function ligarPessoal(alvo) {
     }
     if ((b = q("[data-ps-ok]"))) return psAtualizar((e) => psConcluirItem(e, b.dataset.psOk));
     if ((b = q("[data-ps-reabrir]"))) return psAtualizar((e) => { const p = e.pessoal.find((x) => x.id === b.dataset.psReabrir); if (p) { p.status = "fazer"; delete p.concluidaEm; } });
-    if ((b = q("[data-ps-fila]"))) return psAtualizar((e) => { const p = e.pessoal.find((x) => x.id === b.dataset.psFila); if (!p) return; const hoje = hojeISO(); if (p.diaFila && p.diaFila <= hoje && p.status === "fazer") delete p.diaFila; else { p.diaFila = hoje; if (p.status === "aguardando") { p.status = "fazer"; delete p.motivoEspera; } } });
+    if ((b = q("[data-ps-fila]"))) return psAtualizar((e) => { const p = e.pessoal.find((x) => x.id === b.dataset.psFila); if (!p) return; const hoje = hojeISO(); if (p.diaFila === hoje && p.status === "fazer") delete p.diaFila; else { p.diaFila = hoje; if (p.status === "aguardando") { p.status = "fazer"; delete p.motivoEspera; } } });
     if ((b = q("[data-ps-espera]"))) {
       const p = get(b.dataset.psEspera); if (!p) return;
       if (p.status === "aguardando") return psAtualizar((e) => { const x = e.pessoal.find((y) => y.id === p.id); x.status = "fazer"; delete x.motivoEspera; });
